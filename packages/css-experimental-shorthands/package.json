@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@moyarich/css-expand-collapse": "^0.1.2"
+    "@moyarich/css-expand-collapse": "^0.2.0"
   },
   "devDependencies": {
     "tsup": "^8.5.0",
