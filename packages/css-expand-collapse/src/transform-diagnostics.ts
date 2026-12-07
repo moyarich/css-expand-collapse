@@ -18,7 +18,12 @@ export interface TransformDiagnostic {
   value?: string;
   location?: ValidationLocation;
   /** Optional structured explanation for a rejected collapse candidate. */
-  reason?: "mixed-priority" | "duplicate-longhand" | "overlapping-shorthand" | "missing-longhands" | "incompatible-values";
+  reason?:
+    | "mixed-priority"
+    | "duplicate-longhand"
+    | "overlapping-shorthand"
+    | "missing-longhands"
+    | "incompatible-values";
 }
 
 /** Classify a failed expansion using the standalone validator, only on demand. */
@@ -29,19 +34,30 @@ export function describeExpansionFailure(
   customProperties?: CustomPropertyMap,
 ): TransformDiagnostic {
   if (!supported) {
-    return { code: "unsupported-transform", severity: "info", property, value,
-      message: "Shorthand transformation is not supported." };
+    return {
+      code: "unsupported-transform",
+      severity: "info",
+      property,
+      value,
+      message: "Shorthand transformation is not supported.",
+    };
   }
   const result = validateProperty(property, value, { customProperties });
   const diagnostic = result.diagnostics[0];
-  if (diagnostic && (
-    diagnostic.code === "invalid-syntax" ||
-    diagnostic.code === "invalid-property-value" ||
-    diagnostic.code === "unresolved-value" ||
-    diagnostic.code === "unknown-property"
-  )) {
+  if (
+    diagnostic &&
+    (diagnostic.code === "invalid-syntax" ||
+      diagnostic.code === "invalid-property-value" ||
+      diagnostic.code === "unresolved-value" ||
+      diagnostic.code === "unknown-property")
+  ) {
     return { ...diagnostic, code: diagnostic.code };
   }
-  return { code: "unsafe-transform", severity: "warning", property, value,
-    message: "The value could not be expanded safely." };
+  return {
+    code: "unsafe-transform",
+    severity: "warning",
+    property,
+    value,
+    message: "The value could not be expanded safely.",
+  };
 }

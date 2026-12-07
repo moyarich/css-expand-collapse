@@ -30,10 +30,14 @@ Each instance uses its own configuration for property values, declaration object
 The CSS converter lets you switch between expansion and collapse, choose stylesheet or declaration input, and turn experimental behavior on or off without changing the original source. Use the reverse conversion action to explicitly move the output back into the input.
 
 <CustomBlock type="warning" title="Experimental transformations">
-For ordinary website CSS, leave experimental options disabled. Draft output may change computed styles in browsers.
+  For ordinary website CSS, leave experimental options disabled. Draft output
+  may change computed styles in browsers.
 </CustomBlock>
 
-<CSSConverter source={".target{animation-trigger:--reveal play;animation:1s ease fade}"} initialMode="expand" />
+<CSSConverter
+  source={".target{animation-trigger:--reveal play;animation:1s ease fade}"}
+  initialMode="expand"
+/>
 
 ## Choose an experimental plugin
 
@@ -63,7 +67,8 @@ Tested Chromium behavior preserves an earlier animation trigger when an animatio
 import { createCssTransformer } from "@moyarich/css-expand-collapse";
 import { animationTriggerPlugin } from "@moyarich/css-experimental-shorthands";
 
-const source = ".target{animation-trigger:--reveal play;animation:1s ease fade}";
+const source =
+  ".target{animation-trigger:--reveal play;animation:1s ease fade}";
 const compatible = createCssTransformer();
 const experimental = createCssTransformer();
 
@@ -73,12 +78,12 @@ const preserved = compatible.expandCss(source);
 const reset = experimental.expandCss(source);
 ```
 
-| Scenario | Default transformer | Experimental transformer |
-| --- | --- | --- |
-| Earlier trigger | Preserves the trigger | Emits `animation-trigger: none` |
-| Later trigger | Preserves the later trigger | Preserves the later trigger |
-| CSS-wide animation value | Excludes trigger from expansion | Applies the keyword to the trigger |
-| Noninitial trigger during collapse | Does not consume trigger | Refuses incompatible collapse |
+| Scenario                           | Default transformer             | Experimental transformer           |
+| ---------------------------------- | ------------------------------- | ---------------------------------- |
+| Earlier trigger                    | Preserves the trigger           | Emits `animation-trigger: none`    |
+| Later trigger                      | Preserves the later trigger     | Preserves the later trigger        |
+| CSS-wide animation value           | Excludes trigger from expansion | Applies the keyword to the trigger |
+| Noninitial trigger during collapse | Does not consume trigger        | Refuses incompatible collapse      |
 
 The experimental policy may change native computed styles. No production browser detection is used. Parsing or validating CSS without rewriting it does not change its behavior.
 

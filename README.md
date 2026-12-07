@@ -29,7 +29,10 @@ The supported Node.js runtime is 22.22.0 or newer. The package includes TypeScri
 ## Quick start
 
 ```js
-import { expandShorthand, collapseToShorthand } from "@moyarich/css-expand-collapse";
+import {
+  expandShorthand,
+  collapseToShorthand,
+} from "@moyarich/css-expand-collapse";
 
 expandShorthand("margin", "10px 20px");
 // {
@@ -112,7 +115,8 @@ For CSS taken from a website, start with the default transformer. Some draft pro
 import { createCssTransformer } from "@moyarich/css-expand-collapse";
 import { animationTriggerPlugin } from "@moyarich/css-experimental-shorthands";
 
-const source = ".target{animation-trigger:--reveal play;animation:1s ease fade}";
+const source =
+  ".target{animation-trigger:--reveal play;animation:1s ease fade}";
 const compatible = createCssTransformer();
 const experimental = createCssTransformer();
 
@@ -122,9 +126,9 @@ const preserved = compatible.expandCss(source);
 const reset = experimental.expandCss(source);
 ```
 
-| Transformer | Earlier trigger |
-| --- | --- |
-| Default | Preserves the authored trigger |
+| Transformer  | Earlier trigger                 |
+| ------------ | ------------------------------- |
+| Default      | Preserves the authored trigger  |
 | Experimental | Emits `animation-trigger: none` |
 
 A later explicit trigger is preserved by both. The experimental reset is not part of the aggregate plugin because it changes existing behavior. No runtime browser detection is performed. See the [companion package](https://github.com/moyarich/css-expand-collapse/tree/main/packages/css-experimental-shorthands) for compatibility details and examples.
@@ -144,21 +148,24 @@ css.removePlugin("extra");
 
 Here `basePlugin` is an already-defined plugin. Install dependencies before their dependents. Duplicate names, conflicting rules and missing dependencies are rejected. Removing a required plugin is rejected without changing the instance. Discovery returns read-only plugin information.
 
-| Method | Purpose |
-| --- | --- |
-| `registerShorthand(property, module)` | Register a custom definition |
-| `extendShorthand(property, fields)` | Add fields to an existing definition |
-| `unregisterShorthand(property)` | Clear registrations for that property and restore its built-in definition, if any |
-| `addPlugin(plugin)` | Install named shorthand and grammar contributions |
-| `removePlugin(name)` | Remove contributions and restore prior definitions |
-| `getShorthandModule(property)` | Get a defensive copy of a module |
+| Method                                | Purpose                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| `registerShorthand(property, module)` | Register a custom definition                                                      |
+| `extendShorthand(property, fields)`   | Add fields to an existing definition                                              |
+| `unregisterShorthand(property)`       | Clear registrations for that property and restore its built-in definition, if any |
+| `addPlugin(plugin)`                   | Install named shorthand and grammar contributions                                 |
+| `removePlugin(name)`                  | Remove contributions and restore prior definitions                                |
+| `getShorthandModule(property)`        | Get a defensive copy of a module                                                  |
 
 Replacing existing definitions or fields requires `{ override: true }`. Plugins may declare `replaceRecognized` for recognized-only rules. Unknown plugin removal returns `false`. Instance validation and context factories use registered grammar predicates, including resolved custom-property values where available; the global CSSTree lexer is not changed.
 
 ### Reuse a built-in shorthand
 
 ```ts
-import { createCssTransformer, getShorthandModule } from "@moyarich/css-expand-collapse";
+import {
+  createCssTransformer,
+  getShorthandModule,
+} from "@moyarich/css-expand-collapse";
 
 const margin = getShorthandModule("margin")!;
 const css = createCssTransformer();
@@ -246,7 +253,8 @@ const customGap: ShorthandModule = {
     if (
       !context.matchProperty("row-gap", row) ||
       !context.matchProperty("column-gap", column)
-    ) return null;
+    )
+      return null;
     return { "row-gap": row, "column-gap": column };
   },
   collapse(values, context) {
@@ -290,7 +298,10 @@ console.log(expandShorthand("padding", "8px 16px"));
 CommonJS is also supported:
 
 ```js
-const { expandShorthand, collapseCss } = require("@moyarich/css-expand-collapse");
+const {
+  expandShorthand,
+  collapseCss,
+} = require("@moyarich/css-expand-collapse");
 ```
 
 All registered transformable shorthands use runtime-neutral JavaScript + CSSTree. Complex properties such as `background`, `mask`, `animation`, `transition`, `font`, and `grid` do not require `document` or a `CSSStyleDeclaration`.
@@ -747,7 +758,11 @@ custom-property grammar. It cannot guarantee browser support.
 const result = validateDeclarations("margin: 8px; padding: red;");
 
 for (const diagnostic of result.diagnostics) {
-  console.log(diagnostic.severity, diagnostic.message, diagnostic.location?.start);
+  console.log(
+    diagnostic.severity,
+    diagnostic.message,
+    diagnostic.location?.start,
+  );
 }
 
 if (result.valid === false) {
@@ -765,7 +780,7 @@ valid result is not a browser compatibility or cascade guarantee.
 
 | Category          | Function                                                     | Purpose                                                                                                        |
 | ----------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Validation        | `validateProperty(property, value, options?)`               | Checks one CSS property value against available grammar.                                                       |
+| Validation        | `validateProperty(property, value, options?)`                | Checks one CSS property value against available grammar.                                                       |
 | Validation        | `validateDeclarations(css, options?)`                        | Checks declaration text and reports source-aware diagnostics.                                                  |
 | Validation        | `validateCss(css, options?)`                                 | Checks stylesheet declarations without transforming them.                                                      |
 | Registry          | `isShorthand(property)`                                      | Returns whether a property is a recognized CSS shorthand.                                                      |
@@ -864,11 +879,14 @@ Use `transformDeclarationsWithSourceMap` for declaration-only CSS (such as an in
 ```ts
 import { transformDeclarationsWithSourceMap } from "@moyarich/css-expand-collapse";
 
-const { css, map, provenance } = transformDeclarationsWithSourceMap("margin: 1px 2px", {
-  mode: "expand",
-  filename: "inline.css",
-  includeProvenance: true,
-});
+const { css, map, provenance } = transformDeclarationsWithSourceMap(
+  "margin: 1px 2px",
+  {
+    mode: "expand",
+    filename: "inline.css",
+    includeProvenance: true,
+  },
+);
 ```
 
 ### Compose an upstream source map
@@ -877,10 +895,14 @@ Pass a flat, JSON-compatible Source Map v3 object as `inputSourceMap` when the s
 
 ```ts
 const expanded = transformCssWithSourceMap(source, {
-  mode: "expand", filename: "original.css", outputFilename: "expanded.css",
+  mode: "expand",
+  filename: "original.css",
+  outputFilename: "expanded.css",
 });
 const collapsed = transformCssWithSourceMap(expanded.css, {
-  mode: "collapse", inputSourceMap: expanded.map, outputFilename: "final.css",
+  mode: "collapse",
+  inputSourceMap: expanded.map,
+  outputFilename: "final.css",
 });
 ```
 
@@ -892,15 +914,15 @@ Transformation diagnostics include parser positions when CSSTree provides them. 
 
 The library distinguishes recognizing a shorthand from being able to safely expand or collapse it. Use `supportsExpand(property)` and `supportsCollapse(property)` to check available directions; `supportsTransform(property)` requires both. An available direction can still decline an unsafe value.
 
-| Property | Default behavior |
-| --- | --- |
-| `white-space` | Supports legacy aliases and collapse/wrap combinations; non-default trim values remain authored. |
-| `background-repeat` | Recognized; physical X/Y decomposition available through the optional plugin. |
-| `line-clamp`, `-webkit-line-clamp` | Recognized; preserved because constituent and layout behavior differ. |
-| `text-spacing` | Recognized; preserved because shorthand and constituent support differs. |
-| `timeline-trigger`, `timeline-trigger-activation-range`, `timeline-trigger-active-range` | Recognized; preserved because range semantics and native support require further evidence. |
-| `event-trigger` | Recognized; preserved because native constituent support is not established. |
-| `animation-trigger` | Known reset-only longhand of `animation`, excluded from default rewrites. |
+| Property                                                                                 | Default behavior                                                                                 |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `white-space`                                                                            | Supports legacy aliases and collapse/wrap combinations; non-default trim values remain authored. |
+| `background-repeat`                                                                      | Recognized; physical X/Y decomposition available through the optional plugin.                    |
+| `line-clamp`, `-webkit-line-clamp`                                                       | Recognized; preserved because constituent and layout behavior differ.                            |
+| `text-spacing`                                                                           | Recognized; preserved because shorthand and constituent support differs.                         |
+| `timeline-trigger`, `timeline-trigger-activation-range`, `timeline-trigger-active-range` | Recognized; preserved because range semantics and native support require further evidence.       |
+| `event-trigger`                                                                          | Recognized; preserved because native constituent support is not established.                     |
+| `animation-trigger`                                                                      | Known reset-only longhand of `animation`, excluded from default rewrites.                        |
 
 Recognized-only shorthands expose known constituent names and defaults, but do not authorize transformation or declaration consumption. Browser tests compare computed styles when the necessary syntax is supported; skipped comparisons do not establish equivalence.
 
@@ -911,11 +933,21 @@ See the [companion compatibility audit](https://github.com/moyarich/css-expand-c
 ### Reusable transformation helpers
 
 ```ts
-import { supportsExpand, supportsCollapse, expandPair, createShorthandExpandContext } from "@moyarich/css-expand-collapse";
+import {
+  supportsExpand,
+  supportsCollapse,
+  expandPair,
+  createShorthandExpandContext,
+} from "@moyarich/css-expand-collapse";
 
 supportsExpand("margin"); // true
 supportsCollapse("margin"); // true
-const expandGap = expandPair(new Map([["row-gap", "normal"], ["column-gap", "normal"]]));
+const expandGap = expandPair(
+  new Map([
+    ["row-gap", "normal"],
+    ["column-gap", "normal"],
+  ]),
+);
 expandGap("1px 2px", createShorthandExpandContext());
 ```
 

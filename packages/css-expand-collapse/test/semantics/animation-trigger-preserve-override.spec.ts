@@ -7,7 +7,8 @@ it("matches native animation-trigger behavior (override)", ({ skip }) => {
     skip("Browser does not support animation triggers");
     return;
   }
-  const source = ".target{animation:1s ease example;animation-trigger:--reveal play reset}";
+  const source =
+    ".target{animation:1s ease example;animation-trigger:--reveal play reset}";
   expect(expandCss(source)).toContain("animation-duration:1s");
   expectRoundTrip(source);
 });

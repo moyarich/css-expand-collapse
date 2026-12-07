@@ -2,7 +2,11 @@ import { performance } from "node:perf_hooks";
 
 const [mode, workload, rawIterations] = process.argv.slice(2);
 const iterations = Number(rawIterations);
-if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 1_000_000) {
+if (
+  !Number.isSafeInteger(iterations) ||
+  iterations < 1 ||
+  iterations > 1_000_000
+) {
   throw new Error("Expected an iteration count between 1 and 1000000.");
 }
 const snapshot = () => {
@@ -18,32 +22,42 @@ const afterImport = snapshot();
 const repeated = "8px 16px";
 const layered = "linear-gradient(red, blue) center / cover, white";
 const fragment = "margin:8px 16px;padding:4px;background:" + layered;
-const sheet = Array.from({ length: 40 }, (_, index) =>
-  ".item-" + index + "{" + fragment + ";margin-top:" + index + "px}",
+const sheet = Array.from(
+  { length: 40 },
+  (_, index) =>
+    ".item-" + index + "{" + fragment + ";margin-top:" + index + "px}",
 ).join("\n");
 const margin = {
-  "margin-top": "8px", "margin-right": "16px",
-  "margin-bottom": "8px", "margin-left": "16px",
+  "margin-top": "8px",
+  "margin-right": "16px",
+  "margin-bottom": "8px",
+  "margin-left": "16px",
 };
 const declarations = { margin: repeated, padding: "4px", background: layered };
 const operations = {
-  "repeated": () => css.expandShorthand("margin", repeated),
-  "unique": (index) => css.expandShorthand("margin", index + "px " + (index + 1) + "px"),
-  "layered": () => css.expandShorthand("background", layered),
-  "variables": () => css.expandShorthand("margin", "var(--space)", {
-    customProperties: { "--space": "8px" },
-  }),
+  repeated: () => css.expandShorthand("margin", repeated),
+  unique: (index) =>
+    css.expandShorthand("margin", index + "px " + (index + 1) + "px"),
+  layered: () => css.expandShorthand("background", layered),
+  variables: () =>
+    css.expandShorthand("margin", "var(--space)", {
+      customProperties: { "--space": "8px" },
+    }),
   "collapse-property": () => css.collapseToShorthand("margin", margin),
   "expand-map": () => css.expandShorthands(declarations),
   "collapse-map": () => css.collapseLonghands(margin),
   "expand-fragment": () => css.expandDeclarations(fragment),
-  "collapse-fragment": () => css.collapseDeclarations("margin-top:8px;margin-right:16px;margin-bottom:8px;margin-left:16px"),
-  "invalid": () => css.expandShorthand("margin", "potato"),
-  "unsupported": () => css.expandShorthand("all", "initial"),
+  "collapse-fragment": () =>
+    css.collapseDeclarations(
+      "margin-top:8px;margin-right:16px;margin-bottom:8px;margin-left:16px",
+    ),
+  invalid: () => css.expandShorthand("margin", "potato"),
+  unsupported: () => css.expandShorthand("all", "initial"),
   "expand-sheet": () => css.expandCss(sheet),
   "collapse-sheet": () => css.collapseCss(sheet),
 };
-if (!Object.hasOwn(operations, workload)) throw new Error("Unknown workload: " + workload);
+if (!Object.hasOwn(operations, workload))
+  throw new Error("Unknown workload: " + workload);
 const run = operations[workload];
 function measureFirstCall() {
   const started = performance.now();
@@ -86,15 +100,30 @@ if (mode === "warm") {
 const beforeGc = snapshot();
 global.gc?.();
 const retained = snapshot();
-const retainedDelta = Object.fromEntries(Object.keys(retained).map(
-  (key) => [key, retained[key] - baseline[key]],
-));
-console.log(JSON.stringify({
-  mode, workload, iterations: mode === "warm" ? iterations : 1,
-  importMs, firstCallMs, elapsedMs,
-  operationsPerSecond: mode === "warm" && elapsedMs > 0 ? iterations * 1000 / elapsedMs : null,
-  gcAvailable: typeof global.gc === "function",
-  memoryBytes: { beforeImport, afterImport, baseline, peakSampled, beforeGc, retained, retainedDelta },
-  sampleCount,
-  processMaxRssBytes: process.resourceUsage().maxRSS * 1024,
-}));
+const retainedDelta = Object.fromEntries(
+  Object.keys(retained).map((key) => [key, retained[key] - baseline[key]]),
+);
+console.log(
+  JSON.stringify({
+    mode,
+    workload,
+    iterations: mode === "warm" ? iterations : 1,
+    importMs,
+    firstCallMs,
+    elapsedMs,
+    operationsPerSecond:
+      mode === "warm" && elapsedMs > 0 ? (iterations * 1000) / elapsedMs : null,
+    gcAvailable: typeof global.gc === "function",
+    memoryBytes: {
+      beforeImport,
+      afterImport,
+      baseline,
+      peakSampled,
+      beforeGc,
+      retained,
+      retainedDelta,
+    },
+    sampleCount,
+    processMaxRssBytes: process.resourceUsage().maxRSS * 1024,
+  }),
+);

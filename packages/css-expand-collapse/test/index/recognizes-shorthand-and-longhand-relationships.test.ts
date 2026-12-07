@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { getLonghands, getShorthands, isLonghand, isShorthand } from "../../src/index.js";
+import {
+  getLonghands,
+  getShorthands,
+  isLonghand,
+  isShorthand,
+} from "../../src/index.js";
 
 it("recognizes shorthand and longhand relationships", () => {
   expect(isShorthand("margin")).toBe(true);

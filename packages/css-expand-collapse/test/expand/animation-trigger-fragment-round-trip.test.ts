@@ -8,5 +8,9 @@ it("preserves an important animation-trigger during declaration round trips", ()
   expect(expanded).toContain("animation-trigger:--reveal play!important");
   const collapsed = collapseDeclarations(expanded);
   expect(collapsed).toMatch(/animation:[^;}]+/);
-  expect([...collapsed.matchAll(/animation-trigger:([^;}]+)/g)].map(match => match[1])).toEqual(["--reveal play!important"]);
+  expect(
+    [...collapsed.matchAll(/animation-trigger:([^;}]+)/g)].map(
+      (match) => match[1],
+    ),
+  ).toEqual(["--reveal play!important"]);
 });

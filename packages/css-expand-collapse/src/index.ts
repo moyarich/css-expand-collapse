@@ -56,18 +56,54 @@ export {
 
 export type { ReadonlyStyleDeclaration } from "./style.js";
 
-export { splitTopLevelWhitespace, splitTopLevelComma, splitTopLevelSlash, matchProperty, createShorthandExpandContext, createShorthandCollapseContext } from "./registry/context.js";
-export { expandQuad, expandPair, expandTriple, expandComponents, expandSlashPair } from "./registry/expanders.js";
-export { collapseQuad, collapsePair, collapseTriple, collapseComponents, collapseSlashPair } from "./registry/collapsers.js";
-export { activeLonghands, longhandNames, longhandInitialValues, getModuleCapabilities } from "./registry/helpers.js";
-export type { ShorthandModule, ShorthandModuleMap, ShorthandCapabilities, ShorthandExpander, ShorthandCollapser, ShorthandExpandContext, ShorthandCollapseContext, LonghandValueEquivalence } from "./registry/module.js";
+export {
+  splitTopLevelWhitespace,
+  splitTopLevelComma,
+  splitTopLevelSlash,
+  matchProperty,
+  createShorthandExpandContext,
+  createShorthandCollapseContext,
+} from "./registry/context.js";
+export {
+  expandQuad,
+  expandPair,
+  expandTriple,
+  expandComponents,
+  expandSlashPair,
+} from "./registry/expanders.js";
+export {
+  collapseQuad,
+  collapsePair,
+  collapseTriple,
+  collapseComponents,
+  collapseSlashPair,
+} from "./registry/collapsers.js";
+export {
+  activeLonghands,
+  longhandNames,
+  longhandInitialValues,
+  getModuleCapabilities,
+} from "./registry/helpers.js";
+export type {
+  ShorthandModule,
+  ShorthandModuleMap,
+  ShorthandCapabilities,
+  ShorthandExpander,
+  ShorthandCollapser,
+  ShorthandExpandContext,
+  ShorthandCollapseContext,
+  LonghandValueEquivalence,
+} from "./registry/module.js";
 
 export * from "./validation/index.js";
 
 export type { TransformDiagnostic } from "./transform-diagnostics.js";
 
 export { formatDeclarations } from "./formatDeclarations.js";
-export type { DeclarationGrouping, FormatDeclarationsOptions } from "./formatDeclarations.js";
+export type {
+  DeclarationGrouping,
+  FormatDeclarationsOptions,
+} from "./formatDeclarations.js";
 
 export {
   toCamelCaseProperty,
@@ -84,12 +120,30 @@ export type {
 } from "./registry/metadata.js";
 
 export { parseCssLayers, splitCssLayers } from "./css-layers.js";
-export type { CssLayer, LayerParseResult, LayeredShorthand } from "./css-layers.js";
+export type {
+  CssLayer,
+  LayerParseResult,
+  LayeredShorthand,
+} from "./css-layers.js";
 
-export { transformCssWithSourceMap, transformDeclarationsWithSourceMap } from "./css.js";
-export type { CssDeclarationProvenance, CssInputSourceMap, CssSourceMap, TransformCssSourceMapOptions, TransformCssSourceMapResult } from "./css.js";
+export {
+  transformCssWithSourceMap,
+  transformDeclarationsWithSourceMap,
+} from "./css.js";
+export type {
+  CssDeclarationProvenance,
+  CssInputSourceMap,
+  CssSourceMap,
+  TransformCssSourceMapOptions,
+  TransformCssSourceMapResult,
+} from "./css.js";
 
 export { createCssTransformer } from "./core.js";
 export type { CssTransformer } from "./core.js";
 
-export type { CssTransformerPlugin, CssTransformerPluginInfo, CssTransformerOptions, PropertyGrammar } from "./core.js";
+export type {
+  CssTransformerPlugin,
+  CssTransformerPluginInfo,
+  CssTransformerOptions,
+  PropertyGrammar,
+} from "./core.js";

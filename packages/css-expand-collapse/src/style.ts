@@ -41,43 +41,52 @@ export function createStyleOperations(
   collapse: typeof collapseToShorthand,
   properties: () => Iterable<string>,
 ) {
-function getStyleLonghands(
-  style: ReadonlyStyleDeclaration,
-  shorthand: string,
-): DeclarationMap {
-  return styleToDeclarations(style, discover(shorthand));
-}
-
-function collapseStyleDeclaration(
-  style: ReadonlyStyleDeclaration,
-  shorthand: string,
-  options?: TransformOptions,
-): CollapseShorthandResult | null {
-  const longhands = discover(shorthand);
-  const declarations = longhands.length
-    ? styleToDeclarations(style, longhands)
-    : styleToDeclarations(style);
-  return collapse(shorthand, declarations, options);
-}
-
-function collapseStyleDeclarations(
-  style: ReadonlyStyleDeclaration,
-  shorthands: Iterable<string> = properties(),
-  options?: TransformOptions,
-): CollapseShorthandResult[] {
-  const results: CollapseShorthandResult[] = [];
-  for (const shorthand of shorthands) {
-    const result = collapseStyleDeclaration(style, shorthand, options);
-    if (result) results.push(result);
+  function getStyleLonghands(
+    style: ReadonlyStyleDeclaration,
+    shorthand: string,
+  ): DeclarationMap {
+    return styleToDeclarations(style, discover(shorthand));
   }
-  return results;
+
+  function collapseStyleDeclaration(
+    style: ReadonlyStyleDeclaration,
+    shorthand: string,
+    options?: TransformOptions,
+  ): CollapseShorthandResult | null {
+    const longhands = discover(shorthand);
+    const declarations = longhands.length
+      ? styleToDeclarations(style, longhands)
+      : styleToDeclarations(style);
+    return collapse(shorthand, declarations, options);
+  }
+
+  function collapseStyleDeclarations(
+    style: ReadonlyStyleDeclaration,
+    shorthands: Iterable<string> = properties(),
+    options?: TransformOptions,
+  ): CollapseShorthandResult[] {
+    const results: CollapseShorthandResult[] = [];
+    for (const shorthand of shorthands) {
+      const result = collapseStyleDeclaration(style, shorthand, options);
+      if (result) results.push(result);
+    }
+    return results;
+  }
+
+  return {
+    getStyleLonghands,
+    collapseStyleDeclaration,
+    collapseStyleDeclarations,
+  };
 }
 
-return { getStyleLonghands, collapseStyleDeclaration, collapseStyleDeclarations };
-}
-
-export const { getStyleLonghands, collapseStyleDeclaration, collapseStyleDeclarations } = createStyleOperations(
+export const {
+  getStyleLonghands,
+  collapseStyleDeclaration,
+  collapseStyleDeclarations,
+} = createStyleOperations(
   (property) => getLonghands(property),
-  (property, declarations, options) => collapseToShorthand(property, declarations, options),
+  (property, declarations, options) =>
+    collapseToShorthand(property, declarations, options),
   () => SHORTHAND_PROPERTIES,
 );

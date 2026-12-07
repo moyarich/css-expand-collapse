@@ -4,7 +4,14 @@ import {
   mergeCustomProperties,
   type CustomPropertyMap,
 } from "./custom-properties.js";
-import { createRegistry, SHORTHAND_PROPERTIES, SHORTHAND_MODULES as BUILTIN_MODULES, type ShorthandModule, type ShorthandModuleMap, type DeclarationMap } from "./registry/index.js";
+import {
+  createRegistry,
+  SHORTHAND_PROPERTIES,
+  SHORTHAND_MODULES as BUILTIN_MODULES,
+  type ShorthandModule,
+  type ShorthandModuleMap,
+  type DeclarationMap,
+} from "./registry/index.js";
 import {
   createShorthandCollapseContext,
   createShorthandExpandContext,
@@ -15,7 +22,11 @@ import { hasBackgroundRepeatOverlap } from "./registry/background-repeat-overlap
 import { createCssOperations } from "./css.js";
 import { createStyleOperations } from "./style.js";
 import { createLayerParser } from "./css-layers.js";
-import { getShorthandMetadata as describeShorthand, listShorthands as describeShorthands, type ShorthandFilter } from "./registry/metadata.js";
+import {
+  getShorthandMetadata as describeShorthand,
+  listShorthands as describeShorthands,
+  type ShorthandFilter,
+} from "./registry/metadata.js";
 
 export type { DeclarationMap, LonghandMap } from "./registry/index.js";
 
@@ -23,7 +34,10 @@ import { validateProperty } from "./validation/validateProperty.js";
 import { validateCss } from "./validation/validateCss.js";
 import { validateDeclarations } from "./validation/validateDeclarations.js";
 import type { ValidationOptions } from "./validation/types.js";
-import { describeExpansionFailure, type TransformDiagnostic } from "./transform-diagnostics.js";
+import {
+  describeExpansionFailure,
+  type TransformDiagnostic,
+} from "./transform-diagnostics.js";
 
 export interface TransformOptions {
   /** Receives diagnostics for attempted but skipped transformations. */
@@ -100,7 +114,9 @@ export interface CssTransformerOptions {
   readonly plugins?: readonly CssTransformerPlugin[];
 }
 
-export function createCssTransformer(configuration: CssTransformerOptions = {}) {
+export function createCssTransformer(
+  configuration: CssTransformerOptions = {},
+) {
   const grammars = new Map<string, PropertyGrammar>();
   const plugins = new Map<string, CssTransformerPluginInfo>();
   type ModuleLayer = { owner?: string; module: ShorthandModule };
@@ -119,9 +135,14 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
 
   let activeOperations = 0;
   function assertMutable(): void {
-    if (activeOperations) throw new Error("Cannot change registrations during a transformation or validation.");
+    if (activeOperations)
+      throw new Error(
+        "Cannot change registrations during a transformation or validation.",
+      );
   }
-  function guarded<Args extends unknown[], Result>(operation: (...args: Args) => Result): (...args: Args) => Result {
+  function guarded<Args extends unknown[], Result>(
+    operation: (...args: Args) => Result,
+  ): (...args: Args) => Result {
     return (...args) => {
       activeOperations++;
       try {
@@ -135,33 +156,53 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
   let registry = createRegistry();
   let modules: ShorthandModuleMap = registry.SHORTHAND_MODULES;
 
-  function registerShorthand(property: string, module: ShorthandModule, options: { override?: boolean } = {}): void {
+  function registerShorthand(
+    property: string,
+    module: ShorthandModule,
+    options: { override?: boolean } = {},
+  ): void {
     assertMutable();
     const name = normalizeProperty(property);
-    if (!/^-?[a-z][a-z0-9-]*$/.test(name)) throw new Error("Invalid shorthand property: " + property);
-    if (Object.hasOwn(modules, name) && !options.override) throw new Error("Shorthand already registered: " + name);
+    if (!/^-?[a-z][a-z0-9-]*$/.test(name))
+      throw new Error("Invalid shorthand property: " + property);
+    if (Object.hasOwn(modules, name) && !options.override)
+      throw new Error("Shorthand already registered: " + name);
     registry = createRegistry({ ...modules, [name]: module });
     modules = registry.SHORTHAND_MODULES;
     const layers = moduleLayers.get(name) ?? [];
     moduleLayers.set(name, [...layers, { module: modules[name]! }]);
   }
 
-  function extendShorthand(property: string, extension: Partial<ShorthandModule>, options: { override?: boolean } = {}): void {
+  function extendShorthand(
+    property: string,
+    extension: Partial<ShorthandModule>,
+    options: { override?: boolean } = {},
+  ): void {
     assertMutable();
     const name = normalizeProperty(property);
     const current = Object.hasOwn(modules, name) ? modules[name] : undefined;
     if (!current) throw new Error("Unknown shorthand: " + name);
     for (const key of Object.keys(extension) as (keyof ShorthandModule)[]) {
-      if (current[key] !== undefined && current[key] !== extension[key] && !options.override) {
-        throw new Error("Shorthand field already registered: " + name + "." + key);
+      if (
+        current[key] !== undefined &&
+        current[key] !== extension[key] &&
+        !options.override
+      ) {
+        throw new Error(
+          "Shorthand field already registered: " + name + "." + key,
+        );
       }
     }
     registerShorthand(name, { ...current, ...extension }, { override: true });
   }
 
-  function addPlugin(plugin: CssTransformerPlugin, options: { override?: boolean } = {}): void {
+  function addPlugin(
+    plugin: CssTransformerPlugin,
+    options: { override?: boolean } = {},
+  ): void {
     assertMutable();
-    if (!plugin.name.trim() || plugins.has(plugin.name)) throw new Error("Invalid or duplicate plugin: " + plugin.name);
+    if (!plugin.name.trim() || plugins.has(plugin.name))
+      throw new Error("Invalid or duplicate plugin: " + plugin.name);
     const requires = [...new Set(plugin.requires ?? [])];
     for (const dependency of requires) {
       if (dependency === plugin.name || !plugins.has(dependency)) {
@@ -174,17 +215,31 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const grammarNames = new Set<string>();
     for (const [property, module] of Object.entries(plugin.shorthands ?? {})) {
       const name = normalizeProperty(property);
-      if (!/^-?[a-z][a-z0-9-]*$/.test(name)) throw new Error("Invalid shorthand property: " + property);
-      if (Object.hasOwn(next, name) && !options.override && !(plugin.replaceRecognized?.includes(name) && !supportsExpand(name) && !supportsCollapse(name))) throw new Error("Shorthand already registered: " + name);
-      if (moduleNames.has(name)) throw new Error("Duplicate plugin shorthand: " + name);
+      if (!/^-?[a-z][a-z0-9-]*$/.test(name))
+        throw new Error("Invalid shorthand property: " + property);
+      if (
+        Object.hasOwn(next, name) &&
+        !options.override &&
+        !(
+          plugin.replaceRecognized?.includes(name) &&
+          !supportsExpand(name) &&
+          !supportsCollapse(name)
+        )
+      )
+        throw new Error("Shorthand already registered: " + name);
+      if (moduleNames.has(name))
+        throw new Error("Duplicate plugin shorthand: " + name);
       moduleNames.add(name);
       next[name] = module;
     }
     for (const [property, grammar] of Object.entries(plugin.grammars ?? {})) {
       const name = normalizeProperty(property);
-      if (!/^-?[a-z][a-z0-9-]*$/.test(name) || typeof grammar !== "function") throw new Error("Invalid property grammar: " + property);
-      if (nextGrammars.has(name) && !options.override) throw new Error("Grammar already registered: " + name);
-      if (grammarNames.has(name)) throw new Error("Duplicate plugin grammar: " + name);
+      if (!/^-?[a-z][a-z0-9-]*$/.test(name) || typeof grammar !== "function")
+        throw new Error("Invalid property grammar: " + property);
+      if (nextGrammars.has(name) && !options.override)
+        throw new Error("Grammar already registered: " + name);
+      if (grammarNames.has(name))
+        throw new Error("Duplicate plugin grammar: " + name);
       grammarNames.add(name);
       nextGrammars.set(name, grammar);
     }
@@ -193,18 +248,27 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     for (const [name, grammar] of nextGrammars) grammars.set(name, grammar);
     for (const name of moduleNames) {
       const layers = moduleLayers.get(name) ?? [];
-      moduleLayers.set(name, [...layers, { owner: plugin.name, module: modules[name]! }]);
+      moduleLayers.set(name, [
+        ...layers,
+        { owner: plugin.name, module: modules[name]! },
+      ]);
     }
     for (const name of grammarNames) {
       const layers = grammarLayers.get(name) ?? [];
-      grammarLayers.set(name, [...layers, { owner: plugin.name, grammar: nextGrammars.get(name)! }]);
+      grammarLayers.set(name, [
+        ...layers,
+        { owner: plugin.name, grammar: nextGrammars.get(name)! },
+      ]);
     }
-    plugins.set(plugin.name, Object.freeze({
-      name: plugin.name,
-      requires: Object.freeze(requires),
-      shorthands: Object.freeze([...moduleNames]),
-      grammars: Object.freeze([...grammarNames]),
-    }));
+    plugins.set(
+      plugin.name,
+      Object.freeze({
+        name: plugin.name,
+        requires: Object.freeze(requires),
+        shorthands: Object.freeze([...moduleNames]),
+        grammars: Object.freeze([...grammarNames]),
+      }),
+    );
   }
 
   function hasPlugin(name: string): boolean {
@@ -232,7 +296,11 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     for (const [property, layers] of moduleLayers) {
       const remaining = layers.filter((layer) => layer.owner !== name);
       if (remaining.length === layers.length) continue;
-      const replacement = remaining.at(-1)?.module ?? (Object.hasOwn(BUILTIN_MODULES, property) ? BUILTIN_MODULES[property] : undefined);
+      const replacement =
+        remaining.at(-1)?.module ??
+        (Object.hasOwn(BUILTIN_MODULES, property)
+          ? BUILTIN_MODULES[property]
+          : undefined);
       if (replacement) next[property] = replacement;
       else delete next[property];
       if (remaining.length) nextLayers.set(property, remaining);
@@ -240,7 +308,8 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     }
     const nextRegistry = createRegistry(next);
     moduleLayers.clear();
-    for (const [property, layers] of nextLayers) moduleLayers.set(property, layers);
+    for (const [property, layers] of nextLayers)
+      moduleLayers.set(property, layers);
     for (const [property, layers] of grammarLayers) {
       const remaining = layers.filter((layer) => layer.owner !== name);
       if (remaining.length === layers.length) continue;
@@ -264,7 +333,8 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const name = normalizeProperty(property);
     if (!Object.hasOwn(modules, name)) return false;
     const next = { ...modules };
-    if (Object.hasOwn(BUILTIN_MODULES, name)) next[name] = BUILTIN_MODULES[name]!;
+    if (Object.hasOwn(BUILTIN_MODULES, name))
+      next[name] = BUILTIN_MODULES[name]!;
     else delete next[name];
     registry = createRegistry(next);
     moduleLayers.delete(name);
@@ -282,13 +352,17 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
 
   function getLonghands(shorthand: string): string[] {
     return [
-      ...(registry.SHORTHAND_MODULES[normalizeProperty(shorthand)]?.longhands.keys() ??
-        []),
+      ...(registry.SHORTHAND_MODULES[
+        normalizeProperty(shorthand)
+      ]?.longhands.keys() ?? []),
     ];
   }
 
   function getShorthands(longhand: string): string[] {
-    return [...(registry.LONGHAND_TO_SHORTHANDS.get(normalizeProperty(longhand)) ?? [])];
+    return [
+      ...(registry.LONGHAND_TO_SHORTHANDS.get(normalizeProperty(longhand)) ??
+        []),
+    ];
   }
 
   function supportsTransform(property: string): boolean {
@@ -296,11 +370,17 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
   }
 
   function supportsExpand(property: string): boolean {
-    return typeof registry.SHORTHAND_DEFINITIONS[normalizeProperty(property)]?.expand === "function";
+    return (
+      typeof registry.SHORTHAND_DEFINITIONS[normalizeProperty(property)]
+        ?.expand === "function"
+    );
   }
 
   function supportsCollapse(property: string): boolean {
-    return typeof registry.SHORTHAND_DEFINITIONS[normalizeProperty(property)]?.collapse === "function";
+    return (
+      typeof registry.SHORTHAND_DEFINITIONS[normalizeProperty(property)]
+        ?.collapse === "function"
+    );
   }
 
   /**
@@ -318,9 +398,14 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const definition = registry.SHORTHAND_DEFINITIONS[shorthand];
     const reportFailure = () => {
       if (options?.onDiagnostic) {
-        options.onDiagnostic(describeExpansionFailure(
-          shorthand, value, Boolean(definition?.expand), options.customProperties,
-        ));
+        options.onDiagnostic(
+          describeExpansionFailure(
+            shorthand,
+            value,
+            Boolean(definition?.expand),
+            options.customProperties,
+          ),
+        );
       }
       return null;
     };
@@ -329,7 +414,10 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const normalizedValue = value.trim();
     if (!normalizedValue) return reportFailure();
 
-    const expandContext = createShorthandExpandContext(options?.customProperties, match);
+    const expandContext = createShorthandExpandContext(
+      options?.customProperties,
+      match,
+    );
     const declarations = GLOBAL_VALUES.has(normalizedValue)
       ? Object.fromEntries(
           [...definition.longhands.keys()].map((longhand) => [
@@ -359,8 +447,19 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     declarations: DeclarationMap,
     options?: Pick<TransformOptions, "customProperties" | "onDiagnostic">,
   ): DeclarationMap {
-    const normalized = Object.fromEntries(Object.entries(declarations).map(([property, value]) => [normalizeDeclarationProperty(property), value]));
-    if (hasBackgroundRepeatOverlap(Object.keys(normalized), supportsExpand("background-repeat"))) return normalized;
+    const normalized = Object.fromEntries(
+      Object.entries(declarations).map(([property, value]) => [
+        normalizeDeclarationProperty(property),
+        value,
+      ]),
+    );
+    if (
+      hasBackgroundRepeatOverlap(
+        Object.keys(normalized),
+        supportsExpand("background-repeat"),
+      )
+    )
+      return normalized;
     const output: DeclarationMap = {};
     const customProperties = mergeCustomProperties(
       options?.customProperties,
@@ -404,15 +503,22 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const property = normalizeProperty(shorthandProperty);
     const definition = registry.SHORTHAND_DEFINITIONS[property];
     if (!definition?.collapse) {
-      options?.onDiagnostic?.({ code: "unsupported-transform", severity: "info", property,
-        message: "Shorthand transformation is not supported." });
+      options?.onDiagnostic?.({
+        code: "unsupported-transform",
+        severity: "info",
+        property,
+        message: "Shorthand transformation is not supported.",
+      });
       return null;
     }
     const customProperties = mergeCustomProperties(
       options?.customProperties,
       collectCustomProperties(declarations),
     );
-    const collapseContext = createShorthandCollapseContext(customProperties, match);
+    const collapseContext = createShorthandCollapseContext(
+      customProperties,
+      match,
+    );
     const normalized = Object.fromEntries(
       Object.entries(declarations).map(([key, value]) => [
         normalizeDeclarationProperty(key),
@@ -422,13 +528,23 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const consumed = [...definition.longhands.keys()].filter((longhand) =>
       Object.hasOwn(normalized, longhand),
     );
-    const reportCollapseFailure = (reason: TransformDiagnostic["reason"] = "incompatible-values") => {
-      options?.onDiagnostic?.({ code: "collapse-not-safe", severity: "info", property, reason,
-        message: "Candidate longhands could not be collapsed safely." });
+    const reportCollapseFailure = (
+      reason: TransformDiagnostic["reason"] = "incompatible-values",
+    ) => {
+      options?.onDiagnostic?.({
+        code: "collapse-not-safe",
+        severity: "info",
+        property,
+        reason,
+        message: "Candidate longhands could not be collapsed safely.",
+      });
       return null;
     };
     if (!consumed.length) return reportCollapseFailure("missing-longhands");
-    if (options?.fillMissingLonghands === false && consumed.length !== definition.longhands.size) {
+    if (
+      options?.fillMissingLonghands === false &&
+      consumed.length !== definition.longhands.size
+    ) {
       return reportCollapseFailure("missing-longhands");
     }
 
@@ -443,7 +559,11 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
         !collapseContext.matchProperty(longhand, longhandValue)
       ) {
         if (options?.onDiagnostic) {
-          const diagnostic = validateProperty(longhand, longhandValue, scopedValidation({ customProperties })).diagnostics[0];
+          const diagnostic = validateProperty(
+            longhand,
+            longhandValue,
+            scopedValidation({ customProperties }),
+          ).diagnostics[0];
           if (diagnostic && diagnostic.code !== "unsupported-context") {
             options.onDiagnostic({ ...diagnostic, code: diagnostic.code });
             return null;
@@ -498,10 +618,18 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
   ): CollapseShorthandResult[] {
     return Object.entries(registry.SHORTHAND_DEFINITIONS)
       .sort(([, a], [, b]) => b.longhands.size - a.longhands.size)
-      .filter(([, definition]) => definition.collapse && [...definition.longhands.keys()].some((longhand) =>
-        Object.keys(declarations).some((key) => normalizeDeclarationProperty(key) === longhand),
-      ))
-      .map(([shorthand]) => collapseToShorthand(shorthand, declarations, options))
+      .filter(
+        ([, definition]) =>
+          definition.collapse &&
+          [...definition.longhands.keys()].some((longhand) =>
+            Object.keys(declarations).some(
+              (key) => normalizeDeclarationProperty(key) === longhand,
+            ),
+          ),
+      )
+      .map(([shorthand]) =>
+        collapseToShorthand(shorthand, declarations, options),
+      )
       .filter((result): result is CollapseShorthandResult => Boolean(result));
   }
 
@@ -520,7 +648,13 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
         value,
       ]),
     );
-    if (hasBackgroundRepeatOverlap(Object.keys(output), supportsCollapse("background-repeat"))) return output;
+    if (
+      hasBackgroundRepeatOverlap(
+        Object.keys(output),
+        supportsCollapse("background-repeat"),
+      )
+    )
+      return output;
     const scopedOptions: TransformOptions = {
       ...options,
       customProperties: mergeCustomProperties(
@@ -531,8 +665,18 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     const consumed = new Set<string>();
 
     for (const result of findCollapsibleShorthands(output, scopedOptions)) {
-      if (result.property === "background-position" && Object.hasOwn(output, "background")) continue;
-      if (result.property === "background" && Object.keys(output).some((property) => /^background-position-(?:x|y|block|inline)$/.test(property))) continue;
+      if (
+        result.property === "background-position" &&
+        Object.hasOwn(output, "background")
+      )
+        continue;
+      if (
+        result.property === "background" &&
+        Object.keys(output).some((property) =>
+          /^background-position-(?:x|y|block|inline)$/.test(property),
+        )
+      )
+        continue;
       if (result.consumed.some((property) => consumed.has(property))) continue;
       if (!result.consumed.every((property) => Object.hasOwn(output, property)))
         continue;
@@ -547,37 +691,106 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
 
   for (const plugin of configuration.plugins ?? []) addPlugin(plugin);
 
-  const operations = () => createCssOperations(registry, { expandShorthand, collapseToShorthand, isShorthand, supportsExpand });
+  const operations = () =>
+    createCssOperations(registry, {
+      expandShorthand,
+      collapseToShorthand,
+      isShorthand,
+      supportsExpand,
+    });
   const cssOperations = {
-    transformCss: (...args: Parameters<ReturnType<typeof createCssOperations>["transformCss"]>) => operations().transformCss(...args),
-    expandCss: (...args: Parameters<ReturnType<typeof createCssOperations>["expandCss"]>) => operations().expandCss(...args),
-    collapseCss: (...args: Parameters<ReturnType<typeof createCssOperations>["collapseCss"]>) => operations().collapseCss(...args),
-    expandDeclarations: (...args: Parameters<ReturnType<typeof createCssOperations>["expandDeclarations"]>) => operations().expandDeclarations(...args),
-    collapseDeclarations: (...args: Parameters<ReturnType<typeof createCssOperations>["collapseDeclarations"]>) => operations().collapseDeclarations(...args),
-    transformCssWithSourceMap: (...args: Parameters<ReturnType<typeof createCssOperations>["transformCssWithSourceMap"]>) => operations().transformCssWithSourceMap(...args),
-    transformDeclarationsWithSourceMap: (...args: Parameters<ReturnType<typeof createCssOperations>["transformDeclarationsWithSourceMap"]>) => operations().transformDeclarationsWithSourceMap(...args),
+    transformCss: (
+      ...args: Parameters<
+        ReturnType<typeof createCssOperations>["transformCss"]
+      >
+    ) => operations().transformCss(...args),
+    expandCss: (
+      ...args: Parameters<ReturnType<typeof createCssOperations>["expandCss"]>
+    ) => operations().expandCss(...args),
+    collapseCss: (
+      ...args: Parameters<ReturnType<typeof createCssOperations>["collapseCss"]>
+    ) => operations().collapseCss(...args),
+    expandDeclarations: (
+      ...args: Parameters<
+        ReturnType<typeof createCssOperations>["expandDeclarations"]
+      >
+    ) => operations().expandDeclarations(...args),
+    collapseDeclarations: (
+      ...args: Parameters<
+        ReturnType<typeof createCssOperations>["collapseDeclarations"]
+      >
+    ) => operations().collapseDeclarations(...args),
+    transformCssWithSourceMap: (
+      ...args: Parameters<
+        ReturnType<typeof createCssOperations>["transformCssWithSourceMap"]
+      >
+    ) => operations().transformCssWithSourceMap(...args),
+    transformDeclarationsWithSourceMap: (
+      ...args: Parameters<
+        ReturnType<
+          typeof createCssOperations
+        >["transformDeclarationsWithSourceMap"]
+      >
+    ) => operations().transformDeclarationsWithSourceMap(...args),
   };
 
-  const scopedValidation = (options: ValidationOptions = {}): ValidationOptions => ({ ...options, hasGrammar: (property) => grammars.has(normalizeProperty(property)), matchProperty: match });
-  const validation = {
-    validateProperty: (property: string, value: string, options?: ValidationOptions) => validateProperty(property, value, scopedValidation(options)),
-    validateCss: (source: string, options?: ValidationOptions) => validateCss(source, scopedValidation(options)),
-    validateDeclarations: (source: string, options?: ValidationOptions) => validateDeclarations(source, scopedValidation(options)),
+  const scopedValidation = (
+    options: ValidationOptions = {},
+  ): ValidationOptions => ({
+    ...options,
+    hasGrammar: (property) => grammars.has(normalizeProperty(property)),
     matchProperty: match,
-    createShorthandExpandContext: (customProperties?: CustomPropertyMap) => createShorthandExpandContext(customProperties, match),
-    createShorthandCollapseContext: (customProperties?: CustomPropertyMap) => createShorthandCollapseContext(customProperties, match),
+  });
+  const validation = {
+    validateProperty: (
+      property: string,
+      value: string,
+      options?: ValidationOptions,
+    ) => validateProperty(property, value, scopedValidation(options)),
+    validateCss: (source: string, options?: ValidationOptions) =>
+      validateCss(source, scopedValidation(options)),
+    validateDeclarations: (source: string, options?: ValidationOptions) =>
+      validateDeclarations(source, scopedValidation(options)),
+    matchProperty: match,
+    createShorthandExpandContext: (customProperties?: CustomPropertyMap) =>
+      createShorthandExpandContext(customProperties, match),
+    createShorthandCollapseContext: (customProperties?: CustomPropertyMap) =>
+      createShorthandCollapseContext(customProperties, match),
   };
-  const getShorthandMetadata = (property: string) => describeShorthand(property, modules);
-  const listShorthands = (filter: ShorthandFilter = {}) => describeShorthands(filter, modules);
+  const getShorthandMetadata = (property: string) =>
+    describeShorthand(property, modules);
+  const listShorthands = (filter: ShorthandFilter = {}) =>
+    describeShorthands(filter, modules);
 
-  const getShorthandModule = (property: string): ShorthandModule | undefined => {
+  const getShorthandModule = (
+    property: string,
+  ): ShorthandModule | undefined => {
     const name = normalizeProperty(property);
     if (!Object.hasOwn(modules, name)) return undefined;
     const module = modules[name]!;
-    return Object.freeze({ ...module, longhands: new Map(module.longhands), excludedLonghands: module.excludedLonghands && Object.freeze([...module.excludedLonghands]), resetOnlyLonghands: module.resetOnlyLonghands && Object.freeze([...module.resetOnlyLonghands]), equivalentLonghandValues: module.equivalentLonghandValues && new Map(module.equivalentLonghandValues) });
+    return Object.freeze({
+      ...module,
+      longhands: new Map(module.longhands),
+      excludedLonghands:
+        module.excludedLonghands &&
+        Object.freeze([...module.excludedLonghands]),
+      resetOnlyLonghands:
+        module.resetOnlyLonghands &&
+        Object.freeze([...module.resetOnlyLonghands]),
+      equivalentLonghandValues:
+        module.equivalentLonghandValues &&
+        new Map(module.equivalentLonghandValues),
+    });
   };
-  const styleOperations = createStyleOperations(getLonghands, collapseToShorthand, () => registry.SHORTHAND_PROPERTIES);
-  const parseCssLayers = createLayerParser(validation.validateProperty, expandShorthand);
+  const styleOperations = createStyleOperations(
+    getLonghands,
+    collapseToShorthand,
+    () => registry.SHORTHAND_PROPERTIES,
+  );
+  const parseCssLayers = createLayerParser(
+    validation.validateProperty,
+    expandShorthand,
+  );
   return {
     transformCss: guarded(cssOperations.transformCss),
     expandCss: guarded(cssOperations.expandCss),
@@ -585,22 +798,41 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
     expandDeclarations: guarded(cssOperations.expandDeclarations),
     collapseDeclarations: guarded(cssOperations.collapseDeclarations),
     transformCssWithSourceMap: guarded(cssOperations.transformCssWithSourceMap),
-    transformDeclarationsWithSourceMap: guarded(cssOperations.transformDeclarationsWithSourceMap),
+    transformDeclarationsWithSourceMap: guarded(
+      cssOperations.transformDeclarationsWithSourceMap,
+    ),
     validateProperty: guarded(validation.validateProperty),
     validateCss: guarded(validation.validateCss),
     validateDeclarations: guarded(validation.validateDeclarations),
     matchProperty: guarded(match),
-    createShorthandExpandContext: (customProperties?: CustomPropertyMap) => createShorthandExpandContext(customProperties, guarded(match)),
-    createShorthandCollapseContext: (customProperties?: CustomPropertyMap) => createShorthandCollapseContext(customProperties, guarded(match)),
+    createShorthandExpandContext: (customProperties?: CustomPropertyMap) =>
+      createShorthandExpandContext(customProperties, guarded(match)),
+    createShorthandCollapseContext: (customProperties?: CustomPropertyMap) =>
+      createShorthandCollapseContext(customProperties, guarded(match)),
     getStyleLonghands: guarded(styleOperations.getStyleLonghands),
     collapseStyleDeclaration: guarded(styleOperations.collapseStyleDeclaration),
-    collapseStyleDeclarations: guarded(styleOperations.collapseStyleDeclarations),
+    collapseStyleDeclarations: guarded(
+      styleOperations.collapseStyleDeclarations,
+    ),
     parseCssLayers: guarded(parseCssLayers),
-    getShorthandModule, getShorthandMetadata, listShorthands,
-    addPlugin, removePlugin, hasPlugin, getPlugin, listPlugins,
-    registerShorthand, extendShorthand, unregisterShorthand,
-    isShorthand, isLonghand, getLonghands, getShorthands,
-    supportsTransform, supportsExpand, supportsCollapse,
+    getShorthandModule,
+    getShorthandMetadata,
+    listShorthands,
+    addPlugin,
+    removePlugin,
+    hasPlugin,
+    getPlugin,
+    listPlugins,
+    registerShorthand,
+    extendShorthand,
+    unregisterShorthand,
+    isShorthand,
+    isLonghand,
+    getLonghands,
+    getShorthands,
+    supportsTransform,
+    supportsExpand,
+    supportsCollapse,
     expandShorthand: guarded(expandShorthand),
     expandShorthands: guarded(expandShorthands),
     collapseToShorthand: guarded(collapseToShorthand),
@@ -614,6 +846,28 @@ export function createCssTransformer(configuration: CssTransformerOptions = {}) 
 export type CssTransformer = ReturnType<typeof createCssTransformer>;
 
 const defaultTransformer = createCssTransformer();
-export const { getShorthandModule, isShorthand, isLonghand, getLonghands, getShorthands, supportsTransform, supportsExpand, supportsCollapse, expandShorthand, expandShorthands, collapseToShorthand, findCollapsibleShorthands, collapseLonghands } = defaultTransformer;
-export const { transformCss, expandCss, collapseCss, expandDeclarations, collapseDeclarations, transformCssWithSourceMap, transformDeclarationsWithSourceMap } = defaultTransformer;
+export const {
+  getShorthandModule,
+  isShorthand,
+  isLonghand,
+  getLonghands,
+  getShorthands,
+  supportsTransform,
+  supportsExpand,
+  supportsCollapse,
+  expandShorthand,
+  expandShorthands,
+  collapseToShorthand,
+  findCollapsibleShorthands,
+  collapseLonghands,
+} = defaultTransformer;
+export const {
+  transformCss,
+  expandCss,
+  collapseCss,
+  expandDeclarations,
+  collapseDeclarations,
+  transformCssWithSourceMap,
+  transformDeclarationsWithSourceMap,
+} = defaultTransformer;
 export { SHORTHAND_PROPERTIES };

@@ -4,7 +4,8 @@ import { collapseCss, expandCss } from "../../src/index.js";
 /** Capture the browser's computed CSS for identical, isolated fixtures. */
 export function computed(css: string, markup: string, selectors: string[]) {
   const frame = document.createElement("iframe");
-  frame.style.cssText = "position:absolute;width:800px;height:600px;border:0;visibility:hidden";
+  frame.style.cssText =
+    "position:absolute;width:800px;height:600px;border:0;visibility:hidden";
   document.body.append(frame);
   try {
     const doc = frame.contentDocument!;
@@ -17,7 +18,10 @@ export function computed(css: string, markup: string, selectors: string[]) {
       if (!element) throw new Error(`Fixture selector not found: ${selector}`);
       const result = frame.contentWindow!.getComputedStyle(element);
       return Object.fromEntries(
-        Array.from(result, (property) => [property, result.getPropertyValue(property)]),
+        Array.from(result, (property) => [
+          property,
+          result.getPropertyValue(property),
+        ]),
       );
     });
   } finally {

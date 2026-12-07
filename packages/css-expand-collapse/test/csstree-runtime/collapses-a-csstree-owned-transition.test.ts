@@ -11,7 +11,7 @@ it("collapses a CSSTree-owned transition", () => {
   });
   expect(collapsed?.property).toBe("transition");
   expect(collapsed?.value).toBeTruthy();
-  expect(
-    expandShorthand("transition", collapsed!.value)?.declarations,
-  ).toEqual(collapsed!.declarations);
+  expect(expandShorthand("transition", collapsed!.value)?.declarations).toEqual(
+    collapsed!.declarations,
+  );
 });

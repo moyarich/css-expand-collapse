@@ -27,7 +27,10 @@ export function validateProperty(
     // Parse the value even for custom properties, so malformed syntax is not
     // silently accepted. Custom properties may contain arbitrary token streams.
     const ast = parse(value, { context: "value" });
-    if (!name || !/^[-_a-zA-Z\u0080-\uFFFF][-_a-zA-Z0-9\u0080-\uFFFF]*$/.test(name)) {
+    if (
+      !name ||
+      !/^[-_a-zA-Z\u0080-\uFFFF][-_a-zA-Z0-9\u0080-\uFFFF]*$/.test(name)
+    ) {
       return validationResult([
         {
           ...diagnostic,
@@ -49,7 +52,10 @@ export function validateProperty(
       ]);
     }
     const normalized = name.toLowerCase();
-    if (!options.hasGrammar?.(normalized) && !propertyLexer.getProperty(normalized)) {
+    if (
+      !options.hasGrammar?.(normalized) &&
+      !propertyLexer.getProperty(normalized)
+    ) {
       return validationResult([
         {
           ...diagnostic,
@@ -61,9 +67,13 @@ export function validateProperty(
     }
     let resolved: string | null = value;
     if (hasCustomPropertyReference(value)) {
-      resolved = resolveCustomProperties(value, options.customProperties ?? {}, {
-        allowFallbackForMissing: false,
-      });
+      resolved = resolveCustomProperties(
+        value,
+        options.customProperties ?? {},
+        {
+          allowFallbackForMissing: false,
+        },
+      );
     }
     let runtimeDependent = false;
     if (resolved !== null) {
@@ -87,8 +97,21 @@ export function validateProperty(
       ]);
     }
     if (options.hasGrammar?.(normalized)) {
-      if (["inherit", "initial", "unset", "revert", "revert-layer"].includes(resolved.trim().toLowerCase()) || options.matchProperty?.(normalized, resolved)) return validationResult([]);
-      return validationResult([{ ...diagnostic, code: "invalid-property-value", severity: "error", message: `Invalid value for "${name}" according to the instance grammar.` }]);
+      if (
+        ["inherit", "initial", "unset", "revert", "revert-layer"].includes(
+          resolved.trim().toLowerCase(),
+        ) ||
+        options.matchProperty?.(normalized, resolved)
+      )
+        return validationResult([]);
+      return validationResult([
+        {
+          ...diagnostic,
+          code: "invalid-property-value",
+          severity: "error",
+          message: `Invalid value for "${name}" according to the instance grammar.`,
+        },
+      ]);
     }
     const match = lexer.matchProperty(normalized, resolved) as unknown as {
       matched: unknown;

@@ -5,7 +5,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@moyarich/css-expand-collapse": fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+      "@moyarich/css-expand-collapse": fileURLToPath(
+        new URL("./src/index.ts", import.meta.url),
+      ),
     },
   },
   test: {
@@ -14,7 +16,11 @@ export default defineConfig({
       enabled: true,
       provider: playwright(),
       headless: true,
-      instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
+      instances: [
+        { browser: "chromium" },
+        { browser: "firefox" },
+        { browser: "webkit" },
+      ],
     },
   },
 });

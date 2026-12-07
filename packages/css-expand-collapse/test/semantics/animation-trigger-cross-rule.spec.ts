@@ -7,7 +7,8 @@ it("preserves native animation trigger values across rules", ({ skip }) => {
     skip("Browser does not support animation triggers");
     return;
   }
-  const source = ".target{animation-trigger:--reveal play}.target{animation:1s example}";
+  const source =
+    ".target{animation-trigger:--reveal play}.target{animation:1s example}";
   expect(expandCss(source)).toContain("animation-duration:1s");
   expectRoundTrip(source);
 });

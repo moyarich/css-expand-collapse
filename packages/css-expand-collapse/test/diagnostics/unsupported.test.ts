@@ -7,5 +7,7 @@ it("reports unsupported shorthand without removing it", () => {
     onDiagnostic: (item) => diagnostics.push(item),
   });
   expect(css).toContain("all:initial");
-  expect(diagnostics).toMatchObject([{ code: "unsupported-transform", property: "all" }]);
+  expect(diagnostics).toMatchObject([
+    { code: "unsupported-transform", property: "all" },
+  ]);
 });

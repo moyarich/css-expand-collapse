@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { getModuleCapabilities, type ShorthandModule } from "../../src/index.js";
+import {
+  getModuleCapabilities,
+  type ShorthandModule,
+} from "../../src/index.js";
 
 it("derives both capabilities from active constituents and handlers", () => {
   const module: ShorthandModule = {
@@ -7,5 +10,8 @@ it("derives both capabilities from active constituents and handlers", () => {
     expand: () => ({ "margin-top": "1px" }),
     collapse: () => "1px",
   };
-  expect(getModuleCapabilities(module)).toEqual({ expand: true, collapse: true });
+  expect(getModuleCapabilities(module)).toEqual({
+    expand: true,
+    collapse: true,
+  });
 });

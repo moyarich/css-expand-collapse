@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { getModuleCapabilities, type ShorthandModule } from "../../src/index.js";
+import {
+  getModuleCapabilities,
+  type ShorthandModule,
+} from "../../src/index.js";
 
 it("derives excluded capabilities from active constituents and handlers", () => {
   const module: ShorthandModule = {
@@ -8,5 +11,8 @@ it("derives excluded capabilities from active constituents and handlers", () => 
     collapse: () => "1px",
     excludedLonghands: ["margin-top"],
   };
-  expect(getModuleCapabilities(module)).toEqual({ expand: false, collapse: false });
+  expect(getModuleCapabilities(module)).toEqual({
+    expand: false,
+    collapse: false,
+  });
 });

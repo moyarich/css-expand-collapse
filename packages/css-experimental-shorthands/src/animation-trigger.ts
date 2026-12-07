@@ -1,10 +1,18 @@
-import { getShorthandModule, matchProperty } from "@moyarich/css-expand-collapse";
-import type { CssTransformerPlugin, ShorthandModule } from "@moyarich/css-expand-collapse";
+import {
+  getShorthandModule,
+  matchProperty,
+} from "@moyarich/css-expand-collapse";
+import type {
+  CssTransformerPlugin,
+  ShorthandModule,
+} from "@moyarich/css-expand-collapse";
 
 const trigger = "animation-trigger";
 const animation = getShorthandModule("animation");
 if (!animation?.expand || !animation.collapse) {
-  throw new Error("The animation-trigger plugin requires the core animation handlers.");
+  throw new Error(
+    "The animation-trigger plugin requires the core animation handlers.",
+  );
 }
 const expand = animation.expand;
 const collapse = animation.collapse;
@@ -13,8 +21,12 @@ const collapse = animation.collapse;
 export const animationTrigger: ShorthandModule = {
   ...animation,
   experimental: true,
-  excludedLonghands: animation.excludedLonghands?.filter((property) => property !== trigger),
-  resetOnlyLonghands: [...new Set([...(animation.resetOnlyLonghands ?? []), trigger])],
+  excludedLonghands: animation.excludedLonghands?.filter(
+    (property) => property !== trigger,
+  ),
+  resetOnlyLonghands: [
+    ...new Set([...(animation.resetOnlyLonghands ?? []), trigger]),
+  ],
   expand(value, context) {
     const declarations = expand(value, context);
     return declarations ? { ...declarations, [trigger]: "none" } : null;
@@ -30,6 +42,7 @@ export const animationTriggerPlugin: CssTransformerPlugin = {
   name: "@moyarich/css-experimental-shorthands/animation-trigger",
   shorthands: { animation: animationTrigger },
   grammars: {
-    [trigger]: (value) => value.trim().toLowerCase() === "none" || matchProperty(trigger, value),
+    [trigger]: (value) =>
+      value.trim().toLowerCase() === "none" || matchProperty(trigger, value),
   },
 };

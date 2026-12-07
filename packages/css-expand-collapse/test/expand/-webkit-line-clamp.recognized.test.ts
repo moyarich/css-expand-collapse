@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { expandShorthands, isShorthand, supportsTransform } from "../../src/index.js";
+import {
+  expandShorthands,
+  isShorthand,
+  supportsTransform,
+} from "../../src/index.js";
 
 it("recognizes -webkit-line-clamp without rewriting unsupported constituents", () => {
   expect(isShorthand("-webkit-line-clamp")).toBe(true);

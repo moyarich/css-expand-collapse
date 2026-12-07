@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { expandShorthands, isShorthand, supportsTransform } from "../../src/index.js";
+import {
+  expandShorthands,
+  isShorthand,
+  supportsTransform,
+} from "../../src/index.js";
 
 it("recognizes timeline-trigger-active-range without rewriting unsupported constituents", () => {
   expect(isShorthand("timeline-trigger-active-range")).toBe(true);

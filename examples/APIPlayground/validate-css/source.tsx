@@ -1,6 +1,7 @@
 import { validateCss } from "@moyarich/css-expand-collapse";
 
-const result = validateCss(`
+const result = validateCss(
+  `
   .card {
     padding: 8px;
     @media (min-width: 40rem) {
@@ -8,9 +9,11 @@ const result = validateCss(`
       color: 12px;
     }
   }
-`, {
-  customProperties: { "--space": "16px" },
-});
+`,
+  {
+    customProperties: { "--space": "16px" },
+  },
+);
 
 console.log(result.valid);
 console.table(result.diagnostics);

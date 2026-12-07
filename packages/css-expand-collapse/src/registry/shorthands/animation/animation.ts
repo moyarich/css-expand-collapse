@@ -72,7 +72,9 @@ const expand: ShorthandExpander = (value, context) => {
   return Object.fromEntries(
     longhandNames.map((longhand, index) => [
       longhand,
-      index >= 8 ? initialValues[index]! : expanded.map((layer) => layer[longhand]).join(", "),
+      index >= 8
+        ? initialValues[index]!
+        : expanded.map((layer) => layer[longhand]).join(", "),
     ]),
   );
 };
@@ -80,7 +82,12 @@ const expand: ShorthandExpander = (value, context) => {
 export default {
   longhands,
   excludedLonghands,
-  resetOnlyLonghands: ["animation-timeline", "animation-range-start", "animation-range-end", "animation-trigger"],
+  resetOnlyLonghands: [
+    "animation-timeline",
+    "animation-range-start",
+    "animation-range-end",
+    "animation-trigger",
+  ],
   safeToDropWhenFullyShadowed: false,
   expand,
   collapse(declarations, context) {
@@ -88,10 +95,17 @@ export default {
       splitTopLevelComma(declarations[longhand] ?? ""),
     );
     const count = values[0]?.length ?? 0;
-    if (!count || values.slice(0, 8).some((layers) => layers.length !== count)) return null;
-    if (values.slice(8).some((layers, index) =>
-      layers.length !== 1 || layers[0] !== initialValues[index + 8],
-    )) return null;
+    if (!count || values.slice(0, 8).some((layers) => layers.length !== count))
+      return null;
+    if (
+      values
+        .slice(8)
+        .some(
+          (layers, index) =>
+            layers.length !== 1 || layers[0] !== initialValues[index + 8],
+        )
+    )
+      return null;
 
     const candidate = Array.from({ length: count }, (_, index) =>
       [

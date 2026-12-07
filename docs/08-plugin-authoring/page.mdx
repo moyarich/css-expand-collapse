@@ -109,7 +109,8 @@ const customGap: ShorthandModule = {
     if (
       !context.matchProperty("row-gap", row) ||
       !context.matchProperty("column-gap", column)
-    ) return null;
+    )
+      return null;
     return { "row-gap": row, "column-gap": column };
   },
   collapse(values, context) {
@@ -148,14 +149,14 @@ Plugins can contribute property grammar predicates through their `grammars` fiel
 
 ## Install and remove safely
 
-| API | Purpose |
-| --- | --- |
-| `registerShorthand(property, module)` | Register a definition manually |
-| `extendShorthand(property, fields)` | Add fields to an existing definition |
-| `unregisterShorthand(property)` | Clear registrations and restore a built-in, if present |
-| `addPlugin(plugin)` | Install named shorthand and grammar contributions |
-| `removePlugin(name)` | Remove a plugin and restore prior definitions |
-| `getShorthandModule(property)` | Inspect and reuse a defensive module copy |
+| API                                   | Purpose                                                |
+| ------------------------------------- | ------------------------------------------------------ |
+| `registerShorthand(property, module)` | Register a definition manually                         |
+| `extendShorthand(property, fields)`   | Add fields to an existing definition                   |
+| `unregisterShorthand(property)`       | Clear registrations and restore a built-in, if present |
+| `addPlugin(plugin)`                   | Install named shorthand and grammar contributions      |
+| `removePlugin(name)`                  | Remove a plugin and restore prior definitions          |
+| `getShorthandModule(property)`        | Inspect and reuse a defensive module copy              |
 
 Use `{ override: true }` to replace an existing active definition or field. A plugin can declare `replaceRecognized` for recognized-only shorthands. Declare plugin dependencies with `requires: ["plugin-name"]` and install dependencies first. Removing a required plugin is rejected.
 

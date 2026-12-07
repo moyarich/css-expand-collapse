@@ -1,6 +1,10 @@
 // Decode standard source-map VLQ segments independently of the generator.
-export function originalAt(mappings: string, column: number): [number, number] | undefined {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+export function originalAt(
+  mappings: string,
+  column: number,
+): [number, number] | undefined {
+  const alphabet =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   let source = 0;
   let originalLine = 0;
   let originalColumn = 0;

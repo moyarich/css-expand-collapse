@@ -131,8 +131,19 @@ function validatePackage(pkg) {
 
   // Build local peers first so public entry points resolve in checks.
   for (const dependency of discoverPackages()) {
-    if (Object.hasOwn(pkg.manifest.peerDependencies ?? {}, dependency.manifest.name)) {
-      run(["run", "build", "--workspace", dependency.manifest.name, "--if-present"]);
+    if (
+      Object.hasOwn(
+        pkg.manifest.peerDependencies ?? {},
+        dependency.manifest.name,
+      )
+    ) {
+      run([
+        "run",
+        "build",
+        "--workspace",
+        dependency.manifest.name,
+        "--if-present",
+      ]);
     }
   }
   run(["run", "build", "--workspace", pkg.manifest.name, "--if-present"]);

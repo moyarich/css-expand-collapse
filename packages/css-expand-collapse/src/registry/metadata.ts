@@ -40,17 +40,28 @@ function categoryFor(property: string): ShorthandCategory {
   if (/^(?:margin|padding|gap)(?:-|$)/.test(name)) return "spacing";
   if (/^(?:font|text|line|white-space|list-style)(?:-|$)/.test(name))
     return "typography";
-  if (/^(?:animation|transition|offset|view-timeline|timeline-trigger|event-trigger)(?:-|$)/.test(name))
+  if (
+    /^(?:animation|transition|offset|view-timeline|timeline-trigger|event-trigger)(?:-|$)/.test(
+      name,
+    )
+  )
     return "animation";
   if (name.startsWith("mask")) return "mask";
   if (/^(?:scroll|overscroll)(?:-|$)/.test(name)) return "scroll";
-  if (/^(?:grid|flex|place|inset|columns|container|contain|position|overflow)(?:-|$)/.test(name))
+  if (
+    /^(?:grid|flex|place|inset|columns|container|contain|position|overflow)(?:-|$)/.test(
+      name,
+    )
+  )
     return "layout";
   return "other";
 }
 
 /** Return metadata for one recognized shorthand, or undefined for unknown names. */
-export function getShorthandMetadata(property: string, modules: ShorthandModuleMap = SHORTHAND_MODULES): ShorthandMetadata | undefined {
+export function getShorthandMetadata(
+  property: string,
+  modules: ShorthandModuleMap = SHORTHAND_MODULES,
+): ShorthandMetadata | undefined {
   const name = property.trim().toLowerCase();
   if (!Object.hasOwn(modules, name)) return undefined;
   const module = modules[name]!;
@@ -77,15 +88,25 @@ export function getShorthandMetadata(property: string, modules: ShorthandModuleM
 }
 
 /** List recognized shorthands, optionally filtered by category and transformability. */
-export function listShorthands(filter: ShorthandFilter = {}, modules: ShorthandModuleMap = SHORTHAND_MODULES): readonly ShorthandMetadata[] {
+export function listShorthands(
+  filter: ShorthandFilter = {},
+  modules: ShorthandModuleMap = SHORTHAND_MODULES,
+): readonly ShorthandMetadata[] {
   return Object.freeze(
-    Object.keys(modules).map((name) => getShorthandMetadata(name, modules)!).filter(
-      (item) =>
-        (filter.category === undefined || item.category === filter.category) &&
-        (filter.transformable === undefined || item.transformable === filter.transformable) &&
-        (filter.expand === undefined || item.capabilities.expand === filter.expand) &&
-        (filter.collapse === undefined || item.capabilities.collapse === filter.collapse) &&
-        (filter.experimental === undefined || item.experimental === filter.experimental),
-    ),
+    Object.keys(modules)
+      .map((name) => getShorthandMetadata(name, modules)!)
+      .filter(
+        (item) =>
+          (filter.category === undefined ||
+            item.category === filter.category) &&
+          (filter.transformable === undefined ||
+            item.transformable === filter.transformable) &&
+          (filter.expand === undefined ||
+            item.capabilities.expand === filter.expand) &&
+          (filter.collapse === undefined ||
+            item.capabilities.collapse === filter.collapse) &&
+          (filter.experimental === undefined ||
+            item.experimental === filter.experimental),
+      ),
   );
 }

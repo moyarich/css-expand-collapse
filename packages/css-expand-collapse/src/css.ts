@@ -14,7 +14,12 @@ import {
   mergeCustomProperties,
   type CustomPropertyMap,
 } from "./custom-properties.js";
-import type { CollapseShorthandResult, DeclarationMap, ExpandShorthandResult, TransformOptions } from "./core.js";
+import type {
+  CollapseShorthandResult,
+  DeclarationMap,
+  ExpandShorthandResult,
+  TransformOptions,
+} from "./core.js";
 import type { createRegistry } from "./registry/index.js";
 import { hasBackgroundRepeatOverlap } from "./registry/background-repeat-overlap.js";
 import { splitTopLevelComma } from "./registry/context.js";
@@ -27,7 +32,10 @@ export interface TransformCssOptions extends TransformOptions {
   mode: TransformMode;
 }
 
-type SourceDeclaration = { property: string; location: NonNullable<Declaration["loc"]> };
+type SourceDeclaration = {
+  property: string;
+  location: NonNullable<Declaration["loc"]>;
+};
 type ProvenanceStore = WeakMap<Declaration, SourceDeclaration[]>;
 
 function authoredDeclaration(node: Declaration): SourceDeclaration[] {
@@ -233,17 +241,34 @@ export interface TransformCssSourceMapResult {
 }
 
 interface CssOperationContext {
-  expandShorthand(property: string, value: string, options?: TransformOptions): ExpandShorthandResult | null;
-  collapseToShorthand(property: string, declarations: DeclarationMap, options?: TransformOptions): CollapseShorthandResult | null;
+  expandShorthand(
+    property: string,
+    value: string,
+    options?: TransformOptions,
+  ): ExpandShorthandResult | null;
+  collapseToShorthand(
+    property: string,
+    declarations: DeclarationMap,
+    options?: TransformOptions,
+  ): CollapseShorthandResult | null;
   isShorthand(property: string): boolean;
   supportsExpand(property: string): boolean;
 }
 
 export function createCssOperations(
   registry: ReturnType<typeof createRegistry>,
-  { expandShorthand, collapseToShorthand, isShorthand, supportsExpand }: CssOperationContext,
+  {
+    expandShorthand,
+    collapseToShorthand,
+    isShorthand,
+    supportsExpand,
+  }: CssOperationContext,
 ) {
-  const { LONGHAND_VALUE_EQUIVALENCE, SHORTHAND_DEFINITIONS, SHORTHAND_MODULES } = registry;
+  const {
+    LONGHAND_VALUE_EQUIVALENCE,
+    SHORTHAND_DEFINITIONS,
+    SHORTHAND_MODULES,
+  } = registry;
   function valuesEquivalent(
     property: string,
     left: string,
@@ -281,8 +306,12 @@ export function createCssOperations(
       if (!expanded) {
         if (isShorthand(child.property) && options?.onDiagnostic) {
           options.onDiagnostic({
-            ...describeExpansionFailure(child.property, declarationValue(child),
-              supportsExpand(child.property), options.customProperties),
+            ...describeExpansionFailure(
+              child.property,
+              declarationValue(child),
+              supportsExpand(child.property),
+              options.customProperties,
+            ),
             location: child.loc ?? undefined,
           });
         }
@@ -291,7 +320,12 @@ export function createCssOperations(
       }
 
       for (const [property, value] of Object.entries(expanded.declarations)) {
-        const node = makeDeclaration(property, value, Boolean(child.important), child.loc);
+        const node = makeDeclaration(
+          property,
+          value,
+          Boolean(child.important),
+          child.loc,
+        );
         provenance?.set(node, authoredDeclaration(child));
         output.push(node);
       }
@@ -325,8 +359,16 @@ export function createCssOperations(
   ): CssNode[] {
     const output: CssNode[] = [];
     const effective = new Map<string, EffectiveDeclaration>();
-    const hasPositionAxes = children.some((node) => node.type === "Declaration" && isBackgroundPositionAxis(normalizeProperty(node.property)));
-    const hasBackground = children.some((node) => node.type === "Declaration" && normalizeProperty(node.property) === "background");
+    const hasPositionAxes = children.some(
+      (node) =>
+        node.type === "Declaration" &&
+        isBackgroundPositionAxis(normalizeProperty(node.property)),
+    );
+    const hasBackground = children.some(
+      (node) =>
+        node.type === "Declaration" &&
+        normalizeProperty(node.property) === "background",
+    );
     if (hasPositionAxes && hasBackground) return children;
 
     for (const child of children) {
@@ -350,7 +392,9 @@ export function createCssOperations(
       }
 
       if (definition) {
-        const expanded = expandShorthand(property, value, { customProperties: options?.customProperties });
+        const expanded = expandShorthand(property, value, {
+          customProperties: options?.customProperties,
+        });
 
         if (expanded) {
           const entries = Object.entries(expanded.declarations);
@@ -419,16 +463,31 @@ export function createCssOperations(
     const properties = children
       .filter((node): node is Declaration => node.type === "Declaration")
       .map((node) => normalizeProperty(node.property));
-    return hasBackgroundRepeatOverlap(properties, Boolean(SHORTHAND_DEFINITIONS["background-repeat"]));
+    return hasBackgroundRepeatOverlap(
+      properties,
+      Boolean(SHORTHAND_DEFINITIONS["background-repeat"]),
+    );
   }
 
   function overlapsCandidate(property: string, expected: Set<string>): boolean {
-    if (expected.has("background-position") && isBackgroundPositionAxis(property)) return true;
-    if ([...expected].some(isBackgroundPositionAxis) && (property === "background" || property === "background-position" || isBackgroundPositionAxis(property))) return true;
+    if (
+      expected.has("background-position") &&
+      isBackgroundPositionAxis(property)
+    )
+      return true;
+    if (
+      [...expected].some(isBackgroundPositionAxis) &&
+      (property === "background" ||
+        property === "background-position" ||
+        isBackgroundPositionAxis(property))
+    )
+      return true;
     const definition = SHORTHAND_MODULES[property];
     return Boolean(
       definition &&
-      [...definition.longhands.keys()].some((longhand) => expected.has(longhand)),
+      [...definition.longhands.keys()].some((longhand) =>
+        expected.has(longhand),
+      ),
     );
   }
 
@@ -479,7 +538,11 @@ export function createCssOperations(
     index: number,
     consumed: Set<number>,
     options?: TransformOptions,
-  ): { node: Declaration; indices: number[]; shadowedIndices: number[] } | null {
+  ): {
+    node: Declaration;
+    indices: number[];
+    shadowedIndices: number[];
+  } | null {
     const first = children[index];
     if (!first || first.type !== "Declaration" || consumed.has(index))
       return null;
@@ -493,8 +556,17 @@ export function createCssOperations(
       const matches = new Map<string, { node: Declaration; index: number }>();
       const important = Boolean(first.important);
       const canFillMissing = options?.fillMissingLonghands === "initial";
-      let blocked: "mixed-priority" | "duplicate-longhand" | "overlapping-shorthand" | undefined;
-      const report = (reason: NonNullable<import("./transform-diagnostics.js").TransformDiagnostic["reason"]>, message: string) => {
+      let blocked:
+        | "mixed-priority"
+        | "duplicate-longhand"
+        | "overlapping-shorthand"
+        | undefined;
+      const report = (
+        reason: NonNullable<
+          import("./transform-diagnostics.js").TransformDiagnostic["reason"]
+        >,
+        message: string,
+      ) => {
         options?.onDiagnostic?.({
           code: "collapse-not-safe",
           severity: "info",
@@ -514,7 +586,10 @@ export function createCssOperations(
 
         if (expected.has(property)) {
           if (Boolean(node.important) !== important || matches.has(property)) {
-            blocked = Boolean(node.important) !== important ? "mixed-priority" : "duplicate-longhand";
+            blocked =
+              Boolean(node.important) !== important
+                ? "mixed-priority"
+                : "duplicate-longhand";
             break;
           }
           matches.set(property, { node, index: cursor });
@@ -529,7 +604,10 @@ export function createCssOperations(
       }
 
       if (blocked) {
-        report(blocked, "Candidate longhands conflict with declaration order or priority.");
+        report(
+          blocked,
+          "Candidate longhands conflict with declaration order or priority.",
+        );
         continue;
       }
 
@@ -550,7 +628,10 @@ export function createCssOperations(
           }
         }
         if (earlierOverlap) {
-          report("overlapping-shorthand", "Earlier shorthand prevents safely filling omitted longhands.");
+          report(
+            "overlapping-shorthand",
+            "Earlier shorthand prevents safely filling omitted longhands.",
+          );
           continue;
         }
       }
@@ -560,14 +641,25 @@ export function createCssOperations(
         declarations[property] = declarationValue(match.node);
       }
 
-      const collapsed = collapseToShorthand(shorthand, declarations, { ...options, onDiagnostic: undefined });
+      const collapsed = collapseToShorthand(shorthand, declarations, {
+        ...options,
+        onDiagnostic: undefined,
+      });
       if (!collapsed) {
-        report("incompatible-values", "Candidate longhands could not be collapsed safely.");
+        report(
+          "incompatible-values",
+          "Candidate longhands could not be collapsed safely.",
+        );
         continue;
       }
 
       return {
-        node: makeDeclaration(collapsed.property, collapsed.value, important, first.loc),
+        node: makeDeclaration(
+          collapsed.property,
+          collapsed.value,
+          important,
+          first.loc,
+        ),
         indices: [...matches.values()].map((match) => match.index),
         shadowedIndices: complete
           ? findFullyShadowedEarlierShorthands(
@@ -589,8 +681,16 @@ export function createCssOperations(
     provenance?: ProvenanceStore,
   ): CssNode[] {
     if (hasRepeatOverlap(children)) return children;
-    const hasPositionAxes = children.some((node) => node.type === "Declaration" && isBackgroundPositionAxis(normalizeProperty(node.property)));
-    const hasBackground = children.some((node) => node.type === "Declaration" && normalizeProperty(node.property) === "background");
+    const hasPositionAxes = children.some(
+      (node) =>
+        node.type === "Declaration" &&
+        isBackgroundPositionAxis(normalizeProperty(node.property)),
+    );
+    const hasBackground = children.some(
+      (node) =>
+        node.type === "Declaration" &&
+        normalizeProperty(node.property) === "background",
+    );
     if (hasPositionAxes && hasBackground) return children;
     const consumed = new Set<number>();
     const replacements = new Map<number, Declaration>();
@@ -603,10 +703,15 @@ export function createCssOperations(
 
       replacements.set(index, collapsed.node);
       if (provenance) {
-        provenance.set(collapsed.node, collapsed.indices.flatMap((matchedIndex) => {
-          const node = children[matchedIndex];
-          return node?.type === "Declaration" ? authoredDeclaration(node) : [];
-        }));
+        provenance.set(
+          collapsed.node,
+          collapsed.indices.flatMap((matchedIndex) => {
+            const node = children[matchedIndex];
+            return node?.type === "Declaration"
+              ? authoredDeclaration(node)
+              : [];
+          }),
+        );
       }
       for (const matchedIndex of collapsed.indices) consumed.add(matchedIndex);
       for (const shadowedIndex of collapsed.shadowedIndices)
@@ -637,7 +742,10 @@ export function createCssOperations(
       positions: filename !== undefined || Boolean(options.onDiagnostic),
       filename,
       onParseError(error) {
-        options.onDiagnostic?.({ ...syntaxDiagnostic(error), code: "invalid-syntax" });
+        options.onDiagnostic?.({
+          ...syntaxDiagnostic(error),
+          code: "invalid-syntax",
+        });
       },
     }) as StyleSheet;
     const globalCustomProperties = collectGlobalCustomProperties(ast);
@@ -697,22 +805,34 @@ export function createCssOperations(
     const output = transformCss(`${selector}{${declarations}}`, {
       ...options,
       mode,
-      onDiagnostic: onDiagnostic ? (diagnostic) => {
-        const location = diagnostic.location;
-        if (!location) {
-          onDiagnostic(diagnostic);
-          return;
-        }
-        const relative = (position: typeof location.start) => ({
-          ...position,
-          offset: Math.max(0, Math.min(declarations.length, position.offset - prefixLength)),
-          column: position.line === 1 ? Math.max(1, position.column - prefixLength) : position.column,
-        });
-        onDiagnostic({
-          ...diagnostic,
-          location: { ...location, start: relative(location.start), end: relative(location.end) },
-        });
-      } : undefined,
+      onDiagnostic: onDiagnostic
+        ? (diagnostic) => {
+            const location = diagnostic.location;
+            if (!location) {
+              onDiagnostic(diagnostic);
+              return;
+            }
+            const relative = (position: typeof location.start) => ({
+              ...position,
+              offset: Math.max(
+                0,
+                Math.min(declarations.length, position.offset - prefixLength),
+              ),
+              column:
+                position.line === 1
+                  ? Math.max(1, position.column - prefixLength)
+                  : position.column,
+            });
+            onDiagnostic({
+              ...diagnostic,
+              location: {
+                ...location,
+                start: relative(location.start),
+                end: relative(location.end),
+              },
+            });
+          }
+        : undefined,
     });
     const open = output.indexOf("{");
     const close = output.lastIndexOf("}");
@@ -741,8 +861,10 @@ export function createCssOperations(
     css: string,
     options: TransformCssSourceMapOptions,
   ): TransformCssSourceMapResult {
-    const filename = options.filename ?? options.inputSourceMap?.file ?? "input.css";
-    const provenanceStore: ProvenanceStore | undefined = options.includeProvenance ? new WeakMap() : undefined;
+    const filename =
+      options.filename ?? options.inputSourceMap?.file ?? "input.css";
+    const provenanceStore: ProvenanceStore | undefined =
+      options.includeProvenance ? new WeakMap() : undefined;
     const ast = transformCssAst(css, options, filename, provenanceStore);
     return generateMappedCss(ast, css, filename, options, provenanceStore);
   }
@@ -752,24 +874,33 @@ export function createCssOperations(
     css: string,
     options: TransformCssSourceMapOptions,
   ): TransformCssSourceMapResult {
-    const filename = options.filename ?? options.inputSourceMap?.file ?? "input.css";
-    const provenanceStore: ProvenanceStore | undefined = options.includeProvenance ? new WeakMap() : undefined;
+    const filename =
+      options.filename ?? options.inputSourceMap?.file ?? "input.css";
+    const provenanceStore: ProvenanceStore | undefined =
+      options.includeProvenance ? new WeakMap() : undefined;
     const ast = parse(css, {
       context: "declarationList",
       filename,
       positions: true,
       onParseError(error) {
-        options.onDiagnostic?.({ ...syntaxDiagnostic(error), code: "invalid-syntax" });
+        options.onDiagnostic?.({
+          ...syntaxDiagnostic(error),
+          code: "invalid-syntax",
+        });
       },
     }) as DeclarationList;
     const children = ast.children.toArray();
-    const blockOptions = scopedTransformOptions(options, mergeCustomProperties(
-      options.customProperties,
-      collectBlockCustomProperties(children),
-    ));
-    const transformed = options.mode === "expand"
-      ? expandBlock(children, blockOptions, provenanceStore)
-      : collapseBlock(children, blockOptions, provenanceStore);
+    const blockOptions = scopedTransformOptions(
+      options,
+      mergeCustomProperties(
+        options.customProperties,
+        collectBlockCustomProperties(children),
+      ),
+    );
+    const transformed =
+      options.mode === "expand"
+        ? expandBlock(children, blockOptions, provenanceStore)
+        : collapseBlock(children, blockOptions, provenanceStore);
     const list = new List<CssNode>();
     for (const child of transformed) list.appendData(child);
     // DeclarationList's children are declarations or raw recovery nodes. The
@@ -803,7 +934,10 @@ export function createCssOperations(
     const mappedGenerate = generate as unknown as (
       ast: StyleSheet | DeclarationList,
       options: { sourceMap: true },
-    ) => { css: string; map: { toJSON(): Omit<CssSourceMap, "sourcesContent"> } };
+    ) => {
+      css: string;
+      map: { toJSON(): Omit<CssSourceMap, "sourcesContent"> };
+    };
     const generated = mappedGenerate(ast, { sourceMap: true });
     const raw = generated.map.toJSON();
     // Empty stylesheets can have no mapped source; still embed the input.
@@ -811,27 +945,43 @@ export function createCssOperations(
     const map: CssSourceMap = {
       ...raw,
       version: 3,
-      ...(options.outputFilename !== undefined ? { file: options.outputFilename } : {}),
+      ...(options.outputFilename !== undefined
+        ? { file: options.outputFilename }
+        : {}),
       sources,
-      sourcesContent: sources.map((source) => source === filename ? css : null),
+      sourcesContent: sources.map((source) =>
+        source === filename ? css : null,
+      ),
     };
     return {
       css: generated.css,
       ...(provenanceStore ? { provenance } : {}),
-      map: options.inputSourceMap ? composeCssMap(map, options.inputSourceMap) : map,
+      map: options.inputSourceMap
+        ? composeCssMap(map, options.inputSourceMap)
+        : map,
     };
   }
 
   /** Compose a generated-to-input map with the input-to-original map. */
-  function composeCssMap(map: CssSourceMap, input: CssInputSourceMap): CssSourceMap {
-    if (input.version !== 3 || typeof input.mappings !== "string" || !Array.isArray(input.sources)) {
+  function composeCssMap(
+    map: CssSourceMap,
+    input: CssInputSourceMap,
+  ): CssSourceMap {
+    if (
+      input.version !== 3 ||
+      typeof input.mappings !== "string" ||
+      !Array.isArray(input.sources)
+    ) {
       throw new TypeError("Expected a flat version 3 input source map.");
     }
     // The outer map has exactly one source: the CSS text supplied to this API.
     // Explicit chain order avoids relying on matching intermediate filenames.
-    const composed = remapping([map, input], () => null, { decodedMappings: false });
+    const composed = remapping([map, input], () => null, {
+      decodedMappings: false,
+    });
     const sources = composed.sources.map((source) => {
-      if (source === null) throw new TypeError("Composed source map contains a null source.");
+      if (source === null)
+        throw new TypeError("Composed source map contains a null source.");
       return source;
     });
     if (typeof composed.mappings !== "string") {
@@ -843,11 +993,28 @@ export function createCssOperations(
       sources,
       names: composed.names,
       mappings: composed.mappings,
-      sourcesContent: composed.sourcesContent ?? composed.sources.map(() => null),
+      sourcesContent:
+        composed.sourcesContent ?? composed.sources.map(() => null),
     };
   }
 
-  return { transformCss, expandCss, collapseCss, expandDeclarations, collapseDeclarations, transformCssWithSourceMap, transformDeclarationsWithSourceMap };
+  return {
+    transformCss,
+    expandCss,
+    collapseCss,
+    expandDeclarations,
+    collapseDeclarations,
+    transformCssWithSourceMap,
+    transformDeclarationsWithSourceMap,
+  };
 }
 
-export { transformCss, expandCss, collapseCss, expandDeclarations, collapseDeclarations, transformCssWithSourceMap, transformDeclarationsWithSourceMap } from "./core.js";
+export {
+  transformCss,
+  expandCss,
+  collapseCss,
+  expandDeclarations,
+  collapseDeclarations,
+  transformCssWithSourceMap,
+  transformDeclarationsWithSourceMap,
+} from "./core.js";

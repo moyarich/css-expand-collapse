@@ -8,7 +8,8 @@ it("preserves a later explicit trigger with the draft plugin", ({ skip }) => {
     skip("Browser does not support animation triggers");
     return;
   }
-  const source = ".target{animation:1s ease example;animation-trigger:--reveal play}";
+  const source =
+    ".target{animation:1s ease example;animation-trigger:--reveal play}";
   const css = createCssTransformer();
   css.addPlugin(animationTriggerPlugin, { override: true });
   const expanded = css.expandCss(source);

@@ -14,10 +14,10 @@ Requires a compatible core release exposing transformer plugins and `getShorthan
 
 ## Choose a plugin
 
-| Plugin | What it does | How to enable |
-| --- | --- | --- |
+| Plugin                   | What it does                                                      | How to enable                       |
+| ------------------------ | ----------------------------------------------------------------- | ----------------------------------- |
 | `backgroundRepeatPlugin` | Expands physical repeat axes and collapses compatible axis values | Aggregate or selective registration |
-| `animationTriggerPlugin` | Enables the draft-defined animation-trigger reset | Explicit runtime override |
+| `animationTriggerPlugin` | Enables the draft-defined animation-trigger reset                 | Explicit runtime override           |
 
 ## Quick start
 
@@ -64,7 +64,8 @@ The plugin reuses core animation handlers, adds the reset to ordinary and CSS-wi
 ### Processing CSS from a website
 
 ```ts
-const source = ".target{animation-trigger:--reveal play;animation:1s ease example}";
+const source =
+  ".target{animation-trigger:--reveal play;animation:1s ease example}";
 const compatible = createCssTransformer();
 const draft = createCssTransformer();
 draft.addPlugin(animationTriggerPlugin, { override: true });
@@ -75,12 +76,12 @@ const reset = draft.expandCss(source);
 
 For the earlier-trigger scenario, the default expansion keeps the authored trigger and does not emit a reset. The draft expansion emits `animation-trigger: none` instead. A later explicit trigger overrides the draft reset. Parsing or inspecting a stylesheet without rewriting it does not change its behavior.
 
-| Scenario | Default | Draft plugin |
-| --- | --- | --- |
-| Trigger before animation | Preserve authored trigger | Reset to none |
-| Trigger after animation | Preserve later trigger | Preserve later trigger |
-| CSS-wide animation keyword | Exclude trigger from expansion | Apply keyword to trigger |
-| Noninitial trigger during collapse | Do not consume trigger | Refuse incompatible collapse |
+| Scenario                           | Default                        | Draft plugin                 |
+| ---------------------------------- | ------------------------------ | ---------------------------- |
+| Trigger before animation           | Preserve authored trigger      | Reset to none                |
+| Trigger after animation            | Preserve later trigger         | Preserve later trigger       |
+| CSS-wide animation keyword         | Exclude trigger from expansion | Apply keyword to trigger     |
+| Noninitial trigger during collapse | Do not consume trigger         | Refuse incompatible collapse |
 
 These are transformation policies, not a promise of identical native behavior. Browser specs compare authored CSS to transformed CSS and report the observed trigger reset; unsupported syntax is skipped. Use the default for website CSS unless deliberately targeting the draft behavior.
 
@@ -88,16 +89,16 @@ These are transformation policies, not a promise of identical native behavior. B
 
 The core recognizes all eight candidates but intentionally does not enable their transformations by default. Specification-defined constituents are not proof of native interoperability.
 
-| Candidate | Draft-defined constituents | Initial values | Policy and limitation |
-| --- | --- | --- | --- |
-| background-repeat | background-repeat-x, background-repeat-y | repeat, repeat | Physical-axis plugin available; logical aliases and overlapping declarations are preserved. Native axis support varies. |
-| line-clamp | max-lines, block-ellipsis, continue | auto, no-ellipsis, normal | Deferred: independently exposed longhands and fragmentation equivalence not established. |
-| -webkit-line-clamp | max-lines, block-ellipsis, continue | auto, no-ellipsis, normal | Deferred: legacy box display/orientation constraints require separate layout verification. |
-| text-spacing | text-spacing-trim, text-autospace | normal, normal | Deferred: shorthand/longhand grammar and native support differ; text-autospace-size is independent. |
-| timeline-trigger | timeline-trigger-name, timeline-trigger-source, activation and active range endpoints | none, auto, normal/normal, auto/auto | Deferred: nested range grammar and native support require verification. |
-| timeline-trigger-activation-range | timeline-trigger-activation-range-start, timeline-trigger-activation-range-end | normal, normal | Deferred: named ranges and omitted endpoint resolution. |
-| timeline-trigger-active-range | timeline-trigger-active-range-start, timeline-trigger-active-range-end | auto, auto | Deferred: contextual active range resolution. |
-| event-trigger | event-trigger-name, event-trigger-source | none, none | Deferred: event-function lists, enter/exit syntax and native support. |
+| Candidate                         | Draft-defined constituents                                                            | Initial values                       | Policy and limitation                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| background-repeat                 | background-repeat-x, background-repeat-y                                              | repeat, repeat                       | Physical-axis plugin available; logical aliases and overlapping declarations are preserved. Native axis support varies. |
+| line-clamp                        | max-lines, block-ellipsis, continue                                                   | auto, no-ellipsis, normal            | Deferred: independently exposed longhands and fragmentation equivalence not established.                                |
+| -webkit-line-clamp                | max-lines, block-ellipsis, continue                                                   | auto, no-ellipsis, normal            | Deferred: legacy box display/orientation constraints require separate layout verification.                              |
+| text-spacing                      | text-spacing-trim, text-autospace                                                     | normal, normal                       | Deferred: shorthand/longhand grammar and native support differ; text-autospace-size is independent.                     |
+| timeline-trigger                  | timeline-trigger-name, timeline-trigger-source, activation and active range endpoints | none, auto, normal/normal, auto/auto | Deferred: nested range grammar and native support require verification.                                                 |
+| timeline-trigger-activation-range | timeline-trigger-activation-range-start, timeline-trigger-activation-range-end        | normal, normal                       | Deferred: named ranges and omitted endpoint resolution.                                                                 |
+| timeline-trigger-active-range     | timeline-trigger-active-range-start, timeline-trigger-active-range-end                | auto, auto                           | Deferred: contextual active range resolution.                                                                           |
+| event-trigger                     | event-trigger-name, event-trigger-source                                              | none, none                           | Deferred: event-function lists, enter/exit syntax and native support.                                                   |
 
 Specification references: [CSS Backgrounds 4](https://drafts.csswg.org/css-backgrounds-4/#background-repeat), [CSS Overflow 4](https://drafts.csswg.org/css-overflow-4/#line-clamp), [CSS Text 4](https://drafts.csswg.org/css-text-4/#text-spacing), [CSS Animation Triggers 1](https://drafts.csswg.org/animation-triggers-1/). Drafts reviewed November 2026.
 
@@ -183,7 +184,8 @@ const customGap: ShorthandModule = {
     if (
       !context.matchProperty("row-gap", row) ||
       !context.matchProperty("column-gap", column)
-    ) return null;
+    )
+      return null;
     return { "row-gap": row, "column-gap": column };
   },
   collapse(values, context) {
@@ -214,15 +216,19 @@ Other transformers are unaffected. To distribute the plugin, export its typed pl
 
 Replacing a recognized-only definition requires declaring it in `replaceRecognized`; replacing an active built-in requires `css.addPlugin(plugin, { override: true })`. Named dependencies can be declared with `requires` and must be installed first. Test valid and invalid values, both directions, CSS-wide values, removal and isolation. For real CSS properties, verify computed-style equivalence before claiming browser compatibility.
 
-
-
 ### Reuse an experimental module
 
 The companion exposes its modules separately so you can build your own named plugin without copying their implementation:
 
 ```ts
-import { createCssTransformer, type CssTransformerPlugin } from "@moyarich/css-expand-collapse";
-import { backgroundRepeat, backgroundRepeatGrammars } from "@moyarich/css-experimental-shorthands";
+import {
+  createCssTransformer,
+  type CssTransformerPlugin,
+} from "@moyarich/css-expand-collapse";
+import {
+  backgroundRepeat,
+  backgroundRepeatGrammars,
+} from "@moyarich/css-experimental-shorthands";
 
 const repeatPlugin: CssTransformerPlugin = {
   name: "my-repeat-plugin",

@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { expandShorthands, isShorthand, supportsTransform } from "../../src/index.js";
+import {
+  expandShorthands,
+  isShorthand,
+  supportsTransform,
+} from "../../src/index.js";
 
 it("recognizes text-spacing without rewriting unsupported constituents", () => {
   expect(isShorthand("text-spacing")).toBe(true);

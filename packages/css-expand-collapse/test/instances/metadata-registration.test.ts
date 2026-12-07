@@ -8,8 +8,14 @@ it("reflects instance registrations in metadata discovery", () => {
     expand: (value) => ({ "margin-top": value }),
     experimental: true,
   });
-  expect(css.getShorthandMetadata("example-size")?.capabilities.expand).toBe(true);
-  expect(css.listShorthands({ experimental: true, expand: true }).map((item) => item.property)).toContain("example-size");
+  expect(css.getShorthandMetadata("example-size")?.capabilities.expand).toBe(
+    true,
+  );
+  expect(
+    css
+      .listShorthands({ experimental: true, expand: true })
+      .map((item) => item.property),
+  ).toContain("example-size");
   expect(getShorthandMetadata("example-size")).toBeUndefined();
   css.unregisterShorthand("example-size");
   expect(css.getShorthandMetadata("example-size")).toBeUndefined();

@@ -23,7 +23,8 @@ Supports physical X/Y repeat axes, aliases, paired keywords and multiple layers.
 import { createCssTransformer } from "@moyarich/css-expand-collapse";
 import { animationTriggerPlugin } from "@moyarich/css-experimental-shorthands";
 
-const source = ".target{animation-trigger:--reveal play;animation:1s ease fade}";
+const source =
+  ".target{animation-trigger:--reveal play;animation:1s ease fade}";
 const compatible = createCssTransformer();
 const experimental = createCssTransformer();
 

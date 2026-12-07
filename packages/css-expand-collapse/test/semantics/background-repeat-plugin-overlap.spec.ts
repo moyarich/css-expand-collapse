@@ -5,7 +5,8 @@ import { expectEquivalent } from "./helpers.js";
 
 it("preserves overlapping background and repeat declarations under the experimental plugin", () => {
   const css = createCssTransformer({ plugins: [backgroundRepeatPlugin] });
-  const source = ".target{background:linear-gradient(red,blue) repeat-x;background-repeat:space round!important}";
+  const source =
+    ".target{background:linear-gradient(red,blue) repeat-x;background-repeat:space round!important}";
   const expanded = css.expandCss(source);
   const collapsed = css.collapseCss(source);
   expect(expanded).toContain("background:");

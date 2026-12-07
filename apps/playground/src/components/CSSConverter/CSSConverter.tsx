@@ -3,7 +3,10 @@ import { ResizableWorkspace } from "../ResizableWorkspace/ResizableWorkspace";
 import "./CSSConverter.css";
 import { MonacoEditor } from "../MonacoEditor";
 import { useMemo, useState } from "react";
-import { createCssTransformer, type TransformDiagnostic } from "@moyarich/css-expand-collapse";
+import {
+  createCssTransformer,
+  type TransformDiagnostic,
+} from "@moyarich/css-expand-collapse";
 import { CopyButton } from "../ui/CopyButton";
 import { CustomBlock } from "../ui/CustomBlock";
 import { animationTriggerPlugin } from "../../../../../packages/css-experimental-shorthands/src/animation-trigger";
@@ -50,14 +53,21 @@ export function CSSConverter({
   const [experimentalRepeat, setExperimentalRepeat] = useState(false);
   const [draftReset, setDraftReset] = useState(false);
   const transformer = useMemo(() => {
-    const css = createCssTransformer({ plugins: experimentalRepeat ? [backgroundRepeatPlugin] : [] });
+    const css = createCssTransformer({
+      plugins: experimentalRepeat ? [backgroundRepeatPlugin] : [],
+    });
     if (draftReset) css.addPlugin(animationTriggerPlugin, { override: true });
     return css;
   }, [experimentalRepeat, draftReset]);
 
   const meta = MODE_META[mode];
   const inputKind = useMemo<InputKind>(
-    () => inputFormat === "auto" ? (source.indexOf("{") === -1 ? "declarations" : "stylesheet") : inputFormat,
+    () =>
+      inputFormat === "auto"
+        ? source.indexOf("{") === -1
+          ? "declarations"
+          : "stylesheet"
+        : inputFormat,
     [source, inputFormat],
   );
 
@@ -65,10 +75,16 @@ export function CSSConverter({
     try {
       const diagnostics: TransformDiagnostic[] = [];
       const options = {
-        ...(fillMissingLonghands && mode === "collapse" ? { fillMissingLonghands: "initial" as const } : {}),
-        onDiagnostic: (diagnostic: TransformDiagnostic) => diagnostics.push(diagnostic),
+        ...(fillMissingLonghands && mode === "collapse"
+          ? { fillMissingLonghands: "initial" as const }
+          : {}),
+        onDiagnostic: (diagnostic: TransformDiagnostic) =>
+          diagnostics.push(diagnostic),
       };
-      const validation = inputKind === "declarations" ? transformer.validateDeclarations(source) : transformer.validateCss(source);
+      const validation =
+        inputKind === "declarations"
+          ? transformer.validateDeclarations(source)
+          : transformer.validateCss(source);
       const css =
         inputKind === "declarations"
           ? mode === "expand"
@@ -78,7 +94,12 @@ export function CSSConverter({
             ? transformer.expandCss(source, options)
             : transformer.collapseCss(source, options);
 
-      return { css: formatCss(css, inputKind), error: "", diagnostics, validation };
+      return {
+        css: formatCss(css, inputKind),
+        error: "",
+        diagnostics,
+        validation,
+      };
     } catch (error) {
       return {
         css: "",
@@ -130,8 +151,17 @@ export function CSSConverter({
           </section>
 
           <section className="sidebar-section">
-            <label className="sidebar-section-label" htmlFor="input-format">Input format</label>
-            <select id="input-format" className="example-select" value={inputFormat} onChange={(event) => setInputFormat(event.target.value as InputFormat)}>
+            <label className="sidebar-section-label" htmlFor="input-format">
+              Input format
+            </label>
+            <select
+              id="input-format"
+              className="example-select"
+              value={inputFormat}
+              onChange={(event) =>
+                setInputFormat(event.target.value as InputFormat)
+              }
+            >
               <option value="auto">Auto detect</option>
               <option value="stylesheet">Stylesheet</option>
               <option value="declarations">Declarations</option>
@@ -166,9 +196,30 @@ export function CSSConverter({
           </section>
           <section className="sidebar-section">
             <span className="sidebar-section-label">Experimental CSS</span>
-            <label className="experimental-option"><input type="checkbox" checked={experimentalRepeat} onChange={(event) => setExperimentalRepeat(event.target.checked)} /> Physical background-repeat axes</label>
-            <label className="experimental-option"><input type="checkbox" checked={draftReset} onChange={(event) => setDraftReset(event.target.checked)} /> Draft animation-trigger reset</label>
-            {(experimentalRepeat || draftReset) && <CustomBlock type="warning" title="Experimental output">May change native browser behavior. Disable these options for ordinary website CSS.</CustomBlock>}
+            <label className="experimental-option">
+              <input
+                type="checkbox"
+                checked={experimentalRepeat}
+                onChange={(event) =>
+                  setExperimentalRepeat(event.target.checked)
+                }
+              />{" "}
+              Physical background-repeat axes
+            </label>
+            <label className="experimental-option">
+              <input
+                type="checkbox"
+                checked={draftReset}
+                onChange={(event) => setDraftReset(event.target.checked)}
+              />{" "}
+              Draft animation-trigger reset
+            </label>
+            {(experimentalRepeat || draftReset) && (
+              <CustomBlock type="warning" title="Experimental output">
+                May change native browser behavior. Disable these options for
+                ordinary website CSS.
+              </CustomBlock>
+            )}
           </section>
         </aside>
 
@@ -188,8 +239,19 @@ export function CSSConverter({
                   </p>
                 </div>
                 <div className="result-actions">
-                  <button type="button" className="converter-reset" onClick={() => setSource(initialSource)}>Reset</button>
-                  <CopyButton className="copy-button" value={source} disabled={!source} aria-label="Copy source" />
+                  <button
+                    type="button"
+                    className="converter-reset"
+                    onClick={() => setSource(initialSource)}
+                  >
+                    Reset
+                  </button>
+                  <CopyButton
+                    className="copy-button"
+                    value={source}
+                    disabled={!source}
+                    aria-label="Copy source"
+                  />
                 </div>
               </div>
 
@@ -229,7 +291,12 @@ export function CSSConverter({
                   <p>{meta.outputLabel}</p>
                 </div>
                 <div className="result-actions">
-                  <CopyButton className="copy-button" value={result.css} disabled={!result.css} aria-label="Copy result" />
+                  <CopyButton
+                    className="copy-button"
+                    value={result.css}
+                    disabled={!result.css}
+                    aria-label="Copy result"
+                  />
                 </div>
               </div>
 
@@ -266,8 +333,22 @@ export function CSSConverter({
       </div>
       <section className="converter-diagnostics" aria-label="CSS diagnostics">
         <h3>Validation and transformation feedback</h3>
-        <p role="status">{!source.trim() ? "Enter CSS to validate." : result.validation?.valid === true ? "CSS grammar is valid." : result.validation?.valid === false ? "CSS contains validation errors." : "Some values could not be validated statically."}</p>
-        {[...(result.validation?.diagnostics ?? []), ...result.diagnostics].map((diagnostic, index) => <div className="converter-diagnostic" key={index}><strong>{diagnostic.severity}</strong> {diagnostic.message}</div>)}
+        <p role="status">
+          {!source.trim()
+            ? "Enter CSS to validate."
+            : result.validation?.valid === true
+              ? "CSS grammar is valid."
+              : result.validation?.valid === false
+                ? "CSS contains validation errors."
+                : "Some values could not be validated statically."}
+        </p>
+        {[...(result.validation?.diagnostics ?? []), ...result.diagnostics].map(
+          (diagnostic, index) => (
+            <div className="converter-diagnostic" key={index}>
+              <strong>{diagnostic.severity}</strong> {diagnostic.message}
+            </div>
+          ),
+        )}
       </section>
     </div>
   );

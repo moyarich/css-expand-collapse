@@ -1,4 +1,8 @@
-import type { LonghandMap, ShorthandModule, ShorthandCapabilities } from "./module.js";
+import type {
+  LonghandMap,
+  ShorthandModule,
+  ShorthandCapabilities,
+} from "./module.js";
 
 export function longhandNames(longhands: LonghandMap): string[] {
   return [...longhands.keys()];
@@ -14,11 +18,21 @@ export function activeLonghands(
   excludedLonghands: readonly string[] = [],
 ): LonghandMap {
   if (!excludedLonghands.length) return longhands;
-  return new Map([...longhands].filter(([property]) => !excludedLonghands.includes(property)));
+  return new Map(
+    [...longhands].filter(
+      ([property]) => !excludedLonghands.includes(property),
+    ),
+  );
 }
 
 /** Active directions require both a handler and at least one active constituent. */
-export function getModuleCapabilities(module: ShorthandModule): ShorthandCapabilities {
-  const active = activeLonghands(module.longhands, module.excludedLonghands).size > 0;
-  return Object.freeze({ expand: active && typeof module.expand === "function", collapse: active && typeof module.collapse === "function" });
+export function getModuleCapabilities(
+  module: ShorthandModule,
+): ShorthandCapabilities {
+  const active =
+    activeLonghands(module.longhands, module.excludedLonghands).size > 0;
+  return Object.freeze({
+    expand: active && typeof module.expand === "function",
+    collapse: active && typeof module.collapse === "function",
+  });
 }

@@ -61,15 +61,22 @@ function normalizeAxis(value: string, start: string, end: string): string {
   const [first, offset] = splitTopLevelWhitespace(value);
   if (!first) return value;
   if (keyword(first) === start) return offset ?? "0%";
-  if (keyword(first) === end) return offset ? `calc(100% - (${offset}))` : "100%";
+  if (keyword(first) === end)
+    return offset ? `calc(100% - (${offset}))` : "100%";
   if (keyword(first) === "center") return "50%";
   return value;
 }
 
 export default {
-  longhands: new Map([[x, "0%"], [y, "0%"]]),
+  longhands: new Map([
+    [x, "0%"],
+    [y, "0%"],
+  ]),
   expand(value, context) {
-    if (hasCustomPropertyReference(value) || !context.matchProperty("background-position", value))
+    if (
+      hasCustomPropertyReference(value) ||
+      !context.matchProperty("background-position", value)
+    )
       return null;
     const layers = splitTopLevelComma(value).map(axes);
     if (layers.some((layer) => !layer)) return null;
@@ -85,14 +92,22 @@ export default {
   },
   collapse(declarations, context) {
     if (!declarations[x] || !declarations[y]) return null;
-    if (hasCustomPropertyReference(declarations[x]) || hasCustomPropertyReference(declarations[y]))
+    if (
+      hasCustomPropertyReference(declarations[x]) ||
+      hasCustomPropertyReference(declarations[y])
+    )
       return null;
     const xs = splitTopLevelComma(declarations[x]);
     const ys = splitTopLevelComma(declarations[y]);
     if (xs.length !== ys.length) return null;
-    const value = xs.map((a, i) =>
-      normalizeAxis(a, "left", "right") + " " + normalizeAxis(ys[i]!, "top", "bottom"),
-    ).join(", ");
+    const value = xs
+      .map(
+        (a, i) =>
+          normalizeAxis(a, "left", "right") +
+          " " +
+          normalizeAxis(ys[i]!, "top", "bottom"),
+      )
+      .join(", ");
     return context.matchProperty("background-position", value) ? value : null;
   },
 } satisfies ShorthandModule;

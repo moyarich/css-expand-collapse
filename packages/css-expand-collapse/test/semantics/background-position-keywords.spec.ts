@@ -4,7 +4,8 @@ import { expectRoundTrip } from "./helpers.js";
 
 it("preserves computed CSS for background position keywords", ({ skip }) => {
   const value = "linear-gradient(red, blue) right bottom";
-  if (!CSS.supports("background", value)) skip("Browser does not support this value");
+  if (!CSS.supports("background", value))
+    skip("Browser does not support this value");
   const css = `.target { background: ${value}; }`;
   const expanded = expandCss(css);
   expect(expanded).not.toBe(css);

@@ -115,10 +115,14 @@ describe("runFunctionSource console capture", () => {
     expect(output.messages[0]?.data).toEqual(["items: 1"]);
     expect(output.messages[1]?.data).toEqual(["items: 2"]);
     expect(output.messages[2]?.method).toBe("log");
-    expect(String(output.messages[2]?.data[0])).toMatch(/^work: \d+(?:\.\d+)? ms$/);
+    expect(String(output.messages[2]?.data[0])).toMatch(
+      /^work: \d+(?:\.\d+)? ms$/,
+    );
     expect(output.messages[2]?.data[1]).toBe("running");
     expect(output.messages[3]?.method).toBe("timeEnd");
-    expect(String(output.messages[3]?.data[0])).toMatch(/^work: \d+(?:\.\d+)? ms$/);
+    expect(String(output.messages[3]?.data[0])).toMatch(
+      /^work: \d+(?:\.\d+)? ms$/,
+    );
   });
 
   it("returns runtime errors separately from console messages", () => {

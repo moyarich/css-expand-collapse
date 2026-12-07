@@ -4,7 +4,8 @@ import { hasCustomPropertyReference } from "./custom-properties.js";
 import { validateProperty, type ValidationResult } from "./validation/index.js";
 import { splitTopLevelComma } from "./registry/context.js";
 
-export type LayeredShorthand = "background" | "mask" | "animation" | "transition";
+export type LayeredShorthand =
+  "background" | "mask" | "animation" | "transition";
 
 export interface CssLayer {
   /** Original layer text, excluding surrounding whitespace. */
@@ -24,17 +25,24 @@ export interface LayerParseResult extends ValidationResult {
 export function splitCssLayers(value: string): CssLayer[] | null {
   try {
     const ast = parse(value, { context: "value", positions: true }) as Value;
-    const boundaries = ast.children.toArray().filter(
-      (node) => node.type === "Operator" && node.value === ",",
-    );
+    const boundaries = ast.children
+      .toArray()
+      .filter((node) => node.type === "Operator" && node.value === ",");
     const layers: CssLayer[] = [];
     let start = 0;
-    for (const end of [...boundaries.map((node) => node.loc!.start.offset), value.length]) {
+    for (const end of [
+      ...boundaries.map((node) => node.loc!.start.offset),
+      value.length,
+    ]) {
       const raw = value.slice(start, end);
       const trimmed = raw.trim();
       if (!trimmed) return null;
       const offset = start + raw.length - raw.trimStart().length;
-      layers.push({ value: trimmed, start: offset, end: offset + trimmed.length });
+      layers.push({
+        value: trimmed,
+        start: offset,
+        end: offset + trimmed.length,
+      });
       start = end + 1;
     }
     return layers;
@@ -48,20 +56,29 @@ export function createLayerParser(
   validate: typeof validateProperty,
   expand: typeof expandShorthand,
 ) {
-return function parseCssLayers(property: string, value: string): LayerParseResult {
-  const validation = validate(property, value);
-  const layers = splitCssLayers(value) ?? [];
-  // The existing expander's scanner does not understand comments. Avoid
-  // claiming an expansion when it sees different layer boundaries.
-  const compatible = !value.includes("/*") &&
-    splitTopLevelComma(value).length === layers.length;
-  const expanded = validation.valid === true && compatible &&
-    !hasCustomPropertyReference(value)
-    ? expand(property, value)
-    : null;
-  return { ...validation, layers, declarations: expanded?.declarations ?? null };
-}
-
+  return function parseCssLayers(
+    property: string,
+    value: string,
+  ): LayerParseResult {
+    const validation = validate(property, value);
+    const layers = splitCssLayers(value) ?? [];
+    // The existing expander's scanner does not understand comments. Avoid
+    // claiming an expansion when it sees different layer boundaries.
+    const compatible =
+      !value.includes("/*") &&
+      splitTopLevelComma(value).length === layers.length;
+    const expanded =
+      validation.valid === true &&
+      compatible &&
+      !hasCustomPropertyReference(value)
+        ? expand(property, value)
+        : null;
+    return {
+      ...validation,
+      layers,
+      declarations: expanded?.declarations ?? null,
+    };
+  };
 }
 
 export const parseCssLayers = createLayerParser(

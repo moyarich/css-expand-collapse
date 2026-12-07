@@ -21,7 +21,9 @@ export function toKebabCaseProperty(property: string): string {
 }
 
 /** Convert declaration keys to JavaScript spelling without changing values. */
-export function toCamelCaseDeclarations(declarations: DeclarationMap): DeclarationMap {
+export function toCamelCaseDeclarations(
+  declarations: DeclarationMap,
+): DeclarationMap {
   return Object.fromEntries(
     Object.entries(declarations).map(([property, value]) => [
       toCamelCaseProperty(property),
@@ -31,7 +33,9 @@ export function toCamelCaseDeclarations(declarations: DeclarationMap): Declarati
 }
 
 /** Convert declaration keys to CSS spelling without changing values. */
-export function toKebabCaseDeclarations(declarations: DeclarationMap): DeclarationMap {
+export function toKebabCaseDeclarations(
+  declarations: DeclarationMap,
+): DeclarationMap {
   return Object.fromEntries(
     Object.entries(declarations).map(([property, value]) => [
       toKebabCaseProperty(property),

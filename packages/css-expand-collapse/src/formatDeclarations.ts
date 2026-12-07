@@ -47,9 +47,11 @@ export function formatDeclarations(
       const value = original.slice(colon + 1);
       declarations.push({
         property: node.property,
-        text: (options.indent ?? "") + (node.property.startsWith("--")
-          ? original
-          : property + ": " + value.trim()),
+        text:
+          (options.indent ?? "") +
+          (node.property.startsWith("--")
+            ? original
+            : property + ": " + value.trim()),
       });
       end = node.loc.end.offset;
     }
@@ -57,15 +59,17 @@ export function formatDeclarations(
     if (!declarations.length) return "";
     const separator = options.separator ?? "\n";
     return (
-      declarations.map((entry, index) => {
-        if (!index) return entry.text;
-        const previous = declarations[index - 1]!;
-        const separated = options.groupBy &&
-          declarationGroup(previous.property, options.groupBy) !==
-          declarationGroup(entry.property, options.groupBy);
-        return ";" + separator + (separated ? separator : "") + entry.text;
-      }).join("") +
-      (options.trailingSemicolon === false ? "" : ";")
+      declarations
+        .map((entry, index) => {
+          if (!index) return entry.text;
+          const previous = declarations[index - 1]!;
+          const separated =
+            options.groupBy &&
+            declarationGroup(previous.property, options.groupBy) !==
+              declarationGroup(entry.property, options.groupBy);
+          return ";" + separator + (separated ? separator : "") + entry.text;
+        })
+        .join("") + (options.trailingSemicolon === false ? "" : ";")
     );
   } catch {
     return css;

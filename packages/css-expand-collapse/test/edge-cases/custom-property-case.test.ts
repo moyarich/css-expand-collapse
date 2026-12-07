@@ -5,7 +5,11 @@ it.fails("custom property case", () => {
   const style = {
     length: 2,
     item: (index: number) => ["--Color", "--color"][index] ?? "",
-    getPropertyValue: (property: string) => property === "--Color" ? "red" : "blue",
+    getPropertyValue: (property: string) =>
+      property === "--Color" ? "red" : "blue",
   };
-  expect(styleToDeclarations(style)).toEqual({ "--Color": "red", "--color": "blue" });
+  expect(styleToDeclarations(style)).toEqual({
+    "--Color": "red",
+    "--color": "blue",
+  });
 });

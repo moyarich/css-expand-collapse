@@ -34,7 +34,8 @@ function headingText(headings: TocEntry[]): string {
 const pages = registeredPages.filter((page) => page.navigation !== "disabled");
 const collections = [...new Set(pages.map((page) => page.collection))];
 const defaultPath =
-  pages.find((page) => page.path === "/converter/expand/text-decoration")?.path ??
+  pages.find((page) => page.path === "/converter/expand/text-decoration")
+    ?.path ??
   pages.find((page) => page.kind === "converter")?.path ??
   pages.find((page) => page.kind === "api")?.path ??
   pages[0]?.path;
@@ -195,7 +196,8 @@ export function PlaygroundDocs() {
                 <Navigate
                   to={
                     pages.find((page) => page.kind === "api")?.path ??
-                    defaultPath ?? "/"
+                    defaultPath ??
+                    "/"
                   }
                   replace
                 />
