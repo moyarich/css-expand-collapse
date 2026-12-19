@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 Initial release of the optional `@moyarich/css-experimental-shorthands` companion package. Installing it alone does not change the core transformer's behavior.
 
