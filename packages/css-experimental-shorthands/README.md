@@ -10,7 +10,7 @@ Optional plugins for [@moyarich/css-expand-collapse](https://github.com/moyarich
 npm install @moyarich/css-expand-collapse @moyarich/css-experimental-shorthands
 ```
 
-Requires a compatible core release exposing transformer plugins and `getShorthandModule()`. The companion is not published yet; the install command applies once published.
+Requires `@moyarich/css-expand-collapse` version `^0.2.0`, which exposes transformer plugins and `getShorthandModule()`.
 
 ## Choose a plugin
 
